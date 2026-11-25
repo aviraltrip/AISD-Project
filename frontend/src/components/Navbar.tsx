@@ -5,6 +5,12 @@ interface HealthStatus {
   status: string;
   degradedMode: boolean;
   dbError?: string | null;
+  providers?: {
+    openrouter: boolean;
+    assemblyai: boolean;
+    twilio: boolean;
+    database: boolean;
+  };
 }
 
 const NAV_LINKS = [
@@ -18,6 +24,16 @@ const NAV_LINKS = [
 export function Navbar() {
   const { pathname } = useLocation();
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [utcTime, setUtcTime] = useState(() =>
+    new Date().toISOString().slice(11, 19)
+  );
+
+  useEffect(() => {
+    const clock = setInterval(() => {
+      setUtcTime(new Date().toISOString().slice(11, 19));
+    }, 1000);
+    return () => clearInterval(clock);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +69,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="flex flex-wrap items-center gap-6">
+        <nav className="flex flex-wrap items-center gap-6" aria-label="Primary">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -71,19 +87,60 @@ export function Navbar() {
             );
           })}
         </nav>
+
+        <div className="hidden items-center gap-3 font-mono text-[11px] text-[#5c5b57] lg:flex">
+          <span className="tabular-nums">{utcTime} UTC</span>
+          <span className="text-[#dfddd4]">|</span>
+          <span
+            className={`flex items-center gap-1.5 font-semibold ${
+              health?.dbError ? "text-[#c81e1e]" : "text-[#047857]"
+            }`}
+          >
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                health?.dbError ? "bg-[#c81e1e]" : "bg-[#047857]"
+              }`}
+            />
+            {health?.dbError ? "API OFFLINE" : "API LIVE"}
+          </span>
+        </div>
       </div>
 
       {health?.degradedMode && (
-        <div className="border-t border-[#e9d8a6] bg-[#fef9e7] px-4 py-2 text-xs text-[#7c4a03]">
-          <div className="mx-auto flex max-w-7xl items-center gap-2">
-            <span className="font-mono font-semibold uppercase">
-              [DEGRADED MODE]
-            </span>
-            <span>
-              {health.dbError
-                ? `Backend error: ${health.dbError}`
-                : "External providers (OpenRouter / AssemblyAI / Twilio) unconfigured or offline. Deterministic rule-based triage and manual dispatch remain active."}
-            </span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="border-t border-[#e9d8a6] bg-[#fef9e7] px-4 py-2 text-xs text-[#7c4a03]"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="font-mono font-semibold uppercase">
+                [DEGRADED MODE]
+              </span>
+              <span>
+                {health.dbError
+                  ? `Backend error: ${health.dbError}`
+                  : "Rule-based triage & manual dispatch active."}
+              </span>
+            </div>
+            {health.providers && (
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase">
+                {(["openrouter", "assemblyai", "twilio", "database"] as const).map(
+                  (key) => (
+                    <span
+                      key={key}
+                      className={`border px-1.5 py-0.5 ${
+                        health.providers?.[key]
+                          ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]"
+                          : "border-[#e9d8a6] bg-white text-[#92400e]"
+                      }`}
+                    >
+                      {key}: {health.providers?.[key] ? "ON" : "OFF"}
+                    </span>
+                  )
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
