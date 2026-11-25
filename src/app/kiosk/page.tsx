@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, QrCode, Accessibility } from "lucide-react";
 import { GraphNode, Venue } from "@/domain/types";
 
 export default function KioskPage() {
   const router = useRouter();
-  const [venues, setVenues] = useState<Venue[]>([]);
+  const [venues, setVenues] = useState<Venue[]>([
+    { id: "V-1", name: "Grand Horizon Hotel", venueType: "HOTEL", autoApproveProposals: false },
+    { id: "V-2", name: "Metro Convention Center", venueType: "STADIUM", autoApproveProposals: false },
+  ]);
   const [venueId, setVenueId] = useState("V-1");
   const [rooms, setRooms] = useState<GraphNode[]>([]);
   const [name, setName] = useState("");
@@ -20,23 +22,37 @@ export default function KioskPage() {
     guestId: string;
     token: string;
     roomCode: string;
+    name: string;
   } | null>(null);
 
   useEffect(() => {
+    let active = true;
     fetch(`/api/venues?venueId=${encodeURIComponent(venueId)}`)
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data.venues)) setVenues(data.venues);
+        if (!active) return;
+        if (Array.isArray(data.venues) && data.venues.length > 0) {
+          setVenues(data.venues);
+        }
         const roomNodes = (data.graph?.nodes ?? []).filter(
           (n: GraphNode) => n.nodeType === "ROOM"
         );
         setRooms(roomNodes);
-        if (roomNodes.length > 0 && !roomNodes.some((r: GraphNode) => r.code === roomCode)) {
-          setRoomCode(roomNodes[0].code);
+        if (roomNodes.length > 0) {
+          setRoomCode((prev) =>
+            roomNodes.some((r: GraphNode) => r.code === prev)
+              ? prev
+              : roomNodes[0].code
+          );
         }
       })
-      .catch(() => setError("Failed to load venue configuration"));
-  }, [venueId, roomCode]);
+      .catch(() => {
+        if (active) setError("Failed to load venue configuration");
+      });
+    return () => {
+      active = false;
+    };
+  }, [venueId]);
 
   async function handleCheckIn(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +92,7 @@ export default function KioskPage() {
         guestId: data.guest.id,
         token: data.token,
         roomCode: data.guest.roomCode,
+        name: data.guest.name,
       });
     } catch {
       setError("Network error during check-in");
@@ -86,29 +103,30 @@ export default function KioskPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <QrCode className="h-6 w-6 text-rose-500" />
+      <div className="border-b border-[#dfddd4] pb-4">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
+          01 // GUEST ONBOARDING (FR-01)
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#141413]">
           Guest Check-in Kiosk
         </h1>
-        <p className="text-sm text-slate-400">
-          Register your room and accessibility needs to receive a venue-scoped
-          emergency pass.
+        <p className="mt-1 text-sm text-[#5c5b57]">
+          Bind a guest pass to a venue, room, and accessibility profile.
         </p>
       </div>
 
       <form
         onSubmit={handleCheckIn}
-        className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-6"
+        className="space-y-5 border border-[#dfddd4] bg-white p-6"
       >
         <div>
-          <label className="block text-sm font-medium text-slate-300">
+          <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
             Venue
           </label>
           <select
             value={venueId}
             onChange={(e) => setVenueId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
           >
             {venues.map((v) => (
               <option key={v.id} value={v.id}>
@@ -118,65 +136,75 @@ export default function KioskPage() {
           </select>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-slate-300">
-            Guest Name
-          </label>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Aarav Sharma"
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+              Guest Name
+            </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Aarav Sharma"
+              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+              Room / Zone
+            </label>
+            <select
+              value={roomCode}
+              onChange={(e) => setRoomCode(e.target.value)}
+              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+            >
+              {rooms.length > 0 ? (
+                rooms.map((r) => (
+                  <option key={r.id} value={r.code}>
+                    {r.code} — {r.name} (F{r.floor})
+                  </option>
+                ))
+              ) : (
+                <option value={roomCode}>{roomCode}</option>
+              )}
+            </select>
+          </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300">
-            Room / Zone
-          </label>
-          <select
-            value={roomCode}
-            onChange={(e) => setRoomCode(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-          >
-            {rooms.map((r) => (
-              <option key={r.id} value={r.code}>
-                {r.code} — {r.name} (Floor {r.floor})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-slate-300">
-            Optional QR Pass Code
+          <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+            QR Pass Code (Optional)
           </label>
           <input
             type="text"
             value={qrCode}
             onChange={(e) => setQrCode(e.target.value)}
-            placeholder="Scan or enter QR code (for idempotent re-scan)"
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            placeholder="Re-scan existing QR code for idempotent pass retrieval"
+            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <label className="flex cursor-pointer items-start gap-3 border border-[#dfddd4] bg-[#faf9f5] p-3.5">
           <input
             type="checkbox"
             checked={mobilityFlag}
             onChange={(e) => setMobilityFlag(e.target.checked)}
-            className="h-4 w-4 accent-rose-500"
+            className="mt-0.5 h-4 w-4 accent-[#141413]"
           />
-          <Accessibility className="h-5 w-5 text-sky-400" />
-          <span className="text-sm text-slate-200">
-            Step-free / wheelchair accessibility required (avoids stairs)
-          </span>
+          <div>
+            <span className="block text-sm font-medium text-[#141413]">
+              Step-free / wheelchair accessibility required
+            </span>
+            <span className="block text-xs text-[#5c5b57]">
+              Evacuation router will exclude all stairwells for this guest.
+            </span>
+          </div>
         </label>
 
         {error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/50 p-3 text-sm text-rose-200">
+          <div className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
             {error}
           </div>
         )}
@@ -184,25 +212,35 @@ export default function KioskPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+          className="w-full bg-[#141413] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#2c2c2a] disabled:opacity-50"
         >
           {loading ? "Issuing Pass..." : "Check In & Issue Guest Pass"}
         </button>
       </form>
 
       {issued && (
-        <div className="space-y-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-5">
-          <div className="flex items-center gap-2 text-emerald-300">
-            <CheckCircle2 className="h-5 w-5" />
-            <h2 className="font-semibold">Guest Pass Issued</h2>
+        <div className="space-y-4 border border-[#047857] bg-white p-5">
+          <div className="flex items-center justify-between border-b border-[#efeee9] pb-3">
+            <span className="font-mono text-xs font-semibold uppercase text-[#047857]">
+              PASS ISSUED // CHECKED_IN
+            </span>
+            <span className="font-mono text-xs text-[#5c5b57]">
+              {issued.roomCode}
+            </span>
           </div>
-          <p className="text-xs text-slate-300">
-            Guest ID: <code className="text-white">{issued.guestId}</code> ·
-            Room: <code className="text-white">{issued.roomCode}</code>
-          </p>
+          <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div>
+              <span className="text-[#5c5b57]">GUEST:</span>{" "}
+              <span className="text-[#141413]">{issued.name}</span>
+            </div>
+            <div>
+              <span className="text-[#5c5b57]">ID:</span>{" "}
+              <span className="text-[#141413]">{issued.guestId}</span>
+            </div>
+          </div>
           <button
             onClick={() => router.push("/guest")}
-            className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+            className="w-full bg-[#047857] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#065f46]"
           >
             Open Guest Emergency Portal →
           </button>

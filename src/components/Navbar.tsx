@@ -3,18 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
 
 interface HealthStatus {
   status: string;
   degradedMode: boolean;
   dbError?: string | null;
-  providers?: {
-    openrouter: boolean;
-    assemblyai: boolean;
-    twilio: boolean;
-    database: boolean;
-  };
 }
 
 const NAV_LINKS = [
@@ -22,7 +15,7 @@ const NAV_LINKS = [
   { href: "/kiosk", label: "Check-in Kiosk" },
   { href: "/guest", label: "Guest Portal" },
   { href: "/staff", label: "Staff Command" },
-  { href: "/responder", label: "Responder View" },
+  { href: "/responder", label: "Responder" },
 ];
 
 export function Navbar() {
@@ -51,26 +44,32 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 font-bold text-white">
-          <ShieldAlert className="h-6 w-6 text-rose-500" />
-          <span className="text-lg tracking-tight">ResQRoute</span>
-          <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-xs font-semibold text-rose-300">
-            v2.0
+    <header className="border-b border-[#dfddd4] bg-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-3 py-3.5 text-[#141413]"
+        >
+          <span className="inline-block h-2.5 w-2.5 bg-[#c81e1e]" />
+          <span className="text-sm font-semibold tracking-tight uppercase">
+            ResQRoute
+          </span>
+          <span className="border border-[#dfddd4] bg-[#f7f6f2] px-1.5 py-0.5 font-mono text-[11px] text-[#5c5b57]">
+            OPS 2.0
           </span>
         </Link>
-        <nav className="flex flex-wrap items-center gap-1 sm:gap-2">
+
+        <nav className="flex flex-wrap items-center gap-6">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`border-b-2 py-3.5 text-xs font-medium tracking-wide uppercase transition-colors ${
                   active
-                    ? "bg-rose-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    ? "border-[#141413] text-[#141413]"
+                    : "border-transparent text-[#5c5b57] hover:text-[#141413]"
                 }`}
               >
                 {link.label}
@@ -79,16 +78,20 @@ export function Navbar() {
           })}
         </nav>
       </div>
+
       {health?.degradedMode && (
-        <div className="border-t border-amber-500/30 bg-amber-950/60 px-4 py-2 text-xs text-amber-200">
-          <div className="mx-auto flex max-w-7xl items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-            <span>
-              <strong>Degraded Mode Active:</strong>{" "}
-              {health.dbError
-                ? `Database error (${health.dbError})`
-                : "One or more external providers (OpenRouter / AssemblyAI / Twilio) are unconfigured or offline. Rule-based triage and manual dispatch remain operational."}
-            </span>
+        <div className="border-t border-[#e9d8a6] bg-[#fef9e7] px-4 py-2 text-xs text-[#7c4a03]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="font-mono font-semibold uppercase">
+                [DEGRADED MODE]
+              </span>
+              <span>
+                {health.dbError
+                  ? `Database error: ${health.dbError}`
+                  : "External providers (OpenRouter / AssemblyAI / Twilio) unconfigured or offline. Deterministic rule-based triage and manual dispatch remain active."}
+              </span>
+            </div>
           </div>
         </div>
       )}

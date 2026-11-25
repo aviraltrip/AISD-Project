@@ -2,15 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import {
-  AlertOctagon,
-  Mic,
-  PhoneCall,
-  RefreshCw,
-  Route,
-  Send,
-  Siren,
-} from "lucide-react";
 import { FloorPlanSvg } from "@/components/FloorPlanSvg";
 import {
   DistressSignal,
@@ -160,16 +151,19 @@ export default function GuestPortalPage() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center space-y-4">
-        <Siren className="mx-auto h-10 w-10 text-rose-500" />
-        <h1 className="text-xl font-bold text-white">No Guest Pass Found</h1>
-        <p className="text-sm text-slate-400">
-          Please check in at the kiosk first to receive your venue-scoped guest
-          token.
+      <div className="mx-auto max-w-lg border border-[#dfddd4] bg-white p-8 text-center space-y-4">
+        <p className="font-mono text-xs uppercase tracking-wider text-[#5c5b57]">
+          NO ACTIVE GUEST PASS
+        </p>
+        <h1 className="text-xl font-semibold text-[#141413]">
+          Check-In Required
+        </h1>
+        <p className="text-sm text-[#5c5b57]">
+          Check in at the kiosk first to receive a venue-scoped guest pass.
         </p>
         <Link
           href="/kiosk"
-          className="inline-block rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-500"
+          className="inline-block bg-[#141413] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#2c2c2a]"
         >
           Go to Check-in Kiosk
         </Link>
@@ -179,83 +173,90 @@ export default function GuestPortalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#dfddd4] bg-white p-4">
         <div>
-          <h1 className="text-xl font-bold text-white">
-            Guest Portal — {guest?.name ?? session.name}
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
+            02 // GUEST PORTAL
+          </p>
+          <h1 className="text-xl font-semibold text-[#141413]">
+            {guest?.name ?? session.name}
           </h1>
-          <p className="text-xs text-slate-400">
-            Venue: {session.venueId} · Room: {guest?.roomCode ?? session.roomCode}{" "}
-            · Status:{" "}
-            <span className="font-semibold text-amber-300">
+          <p className="mt-0.5 font-mono text-xs text-[#5c5b57]">
+            VENUE {session.venueId} · ROOM {guest?.roomCode ?? session.roomCode} · STATUS{" "}
+            <span className="font-semibold text-[#141413]">
               {guest?.status ?? "CHECKED_IN"}
             </span>
           </p>
         </div>
         <button
           onClick={() => void refreshState()}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+          className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-1.5 font-mono text-xs uppercase text-[#141413] hover:bg-[#efeee9]"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-950/50 p-3 text-sm text-rose-200">
+        <div className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/40 p-3 text-sm text-emerald-200">
+        <div className="border border-[#047857] bg-[#ecfdf5] p-3 text-sm text-[#065f46]">
           {feedback}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <h2 className="font-semibold text-white">Send Distress Signal</h2>
+        <div className="space-y-5 border border-[#dfddd4] bg-white p-6">
+          <div className="flex items-center justify-between border-b border-[#efeee9] pb-3">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#141413]">
+              Distress Ingestion (Persist-First)
+            </h2>
+            <span className="font-mono text-[11px] text-[#5c5b57]">FR-02</span>
+          </div>
 
           <button
             disabled={submitting}
             onClick={() => void submitSignal("SOS", {})}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-rose-900/40 transition hover:bg-rose-500 disabled:opacity-50"
+            className="w-full bg-[#c81e1e] px-6 py-4 font-mono text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#991b1b] disabled:opacity-50"
           >
-            <Siren className="h-6 w-6" />
-            ONE-TAP EMERGENCY SOS
+            Trigger One-Tap Emergency SOS
           </button>
 
           <div className="space-y-2 pt-2">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Multilingual Text (EN / HI / KN)</span>
-              <span>{Array.from(textInput).length} / 1000</span>
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#5c5b57]">
+              <span>MULTILINGUAL TEXT (EN / HI / KN)</span>
+              <span className="tabular-nums">
+                {Array.from(textInput).length} / 1000
+              </span>
             </div>
             <textarea
               rows={3}
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder="Describe your emergency in English, Hindi, or Kannada..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white"
+              className="w-full border border-[#dfddd4] bg-[#faf9f5] p-3 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTextInput("Smoke in my room")}
-                className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700"
+                className="border border-[#dfddd4] bg-[#faf9f5] px-2.5 py-1 font-mono text-[11px] text-[#5c5b57] hover:text-[#141413]"
               >
                 EN Sample
               </button>
               <button
                 type="button"
                 onClick={() => setTextInput("मेरे कमरे में आग लगी है")}
-                className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700"
+                className="border border-[#dfddd4] bg-[#faf9f5] px-2.5 py-1 font-mono text-[11px] text-[#5c5b57] hover:text-[#141413]"
               >
                 HI Sample
               </button>
               <button
                 type="button"
                 onClick={() => setTextInput("ನನ್ನ ಕೋಣೆಯಲ್ಲಿ ಬೆಂಕಿ ಇದೆ")}
-                className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700"
+                className="border border-[#dfddd4] bg-[#faf9f5] px-2.5 py-1 font-mono text-[11px] text-[#5c5b57] hover:text-[#141413]"
               >
                 KN Sample
               </button>
@@ -263,25 +264,25 @@ export default function GuestPortalPage() {
                 type="button"
                 disabled={submitting || !textInput.trim()}
                 onClick={() => void submitSignal("TEXT", { rawText: textInput })}
-                className="ml-auto flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+                className="ml-auto bg-[#141413] px-4 py-1.5 font-mono text-xs font-semibold uppercase text-white hover:bg-[#2c2c2a] disabled:opacity-40"
               >
-                <Send className="h-3.5 w-3.5" />
                 Send Text
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 border-t border-slate-800 pt-4">
-            <Mic className="h-4 w-4 text-slate-400" />
+          <div className="flex items-center gap-3 border-t border-[#efeee9] pt-4">
+            <span className="font-mono text-[11px] uppercase text-[#5c5b57]">
+              Voice Clip (s):
+            </span>
             <input
               type="number"
               min={1}
               max={60}
               value={voiceDuration}
               onChange={(e) => setVoiceDuration(e.target.value)}
-              className="w-20 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white"
+              className="w-20 border border-[#dfddd4] bg-[#faf9f5] px-2 py-1 font-mono text-xs text-[#141413]"
             />
-            <span className="text-xs text-slate-400">sec voice clip</span>
             <button
               type="button"
               disabled={submitting}
@@ -291,51 +292,52 @@ export default function GuestPortalPage() {
                   audioDurationSec: Number(voiceDuration),
                 })
               }
-              className="ml-auto rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="ml-auto border border-[#141413] bg-white px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#141413] hover:bg-[#f7f6f2] disabled:opacity-50"
             >
-              Send Voice Signal
+              Submit Voice
             </button>
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-semibold text-white">
-              <Route className="h-5 w-5 text-emerald-400" />
+        <div className="space-y-4 border border-[#dfddd4] bg-white p-6">
+          <div className="flex items-center justify-between border-b border-[#efeee9] pb-3">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#141413]">
               Evacuation Route
             </h2>
-            {activeIncident && (
-              <span className="rounded bg-rose-500/20 px-2 py-0.5 text-xs font-semibold text-rose-300">
-                {activeIncident.type} · v{activeIncident.routeVersion}
+            {activeIncident ? (
+              <span className="border border-[#c81e1e] bg-[#fef2f2] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#991b1b]">
+                {activeIncident.type} · PLAN v{activeIncident.routeVersion}
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] text-[#5c5b57]">
+                STANDBY
               </span>
             )}
           </div>
 
           {noSafeRoute ? (
-            <div className="flex items-start gap-3 rounded-lg border border-rose-500/50 bg-rose-950/60 p-4 text-sm text-rose-200">
-              <AlertOctagon className="h-5 w-5 shrink-0 text-rose-400" />
-              <div>
-                <p className="font-semibold">No Safe Route Available</p>
-                <p className="text-xs text-rose-300">
-                  Shelter in place and await emergency responders. Staff have
-                  been alerted.
-                </p>
-              </div>
+            <div className="border border-[#c81e1e] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
+              <p className="font-mono text-xs font-semibold uppercase">
+                NO SAFE EVACUATION ROUTE
+              </p>
+              <p className="mt-1 text-xs">
+                Shelter in place and await emergency responders. Staff have been
+                notified of your location.
+              </p>
             </div>
           ) : routePlan ? (
-            <div className="space-y-2 rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3">
-              <p className="text-sm font-semibold text-emerald-300">
+            <div className="border border-[#047857] bg-[#ecfdf5] p-3.5">
+              <p className="font-mono text-sm font-semibold text-[#065f46]">
                 {routePlan.path.join(" → ")}
               </p>
-              <p className="text-xs text-slate-400">
-                Total distance: {routePlan.totalCost}m · Plan version{" "}
-                {routePlan.version}
+              <p className="mt-1 font-mono text-xs text-[#047857] tabular-nums">
+                DISTANCE {routePlan.totalCost}m · VERSION {routePlan.version}
               </p>
             </div>
           ) : (
-            <p className="text-xs text-slate-400">
-              No active incident. Evacuation route will appear automatically if
-              an alarm is raised.
+            <p className="text-sm text-[#5c5b57]">
+              No active incident. Your route computes automatically when an
+              incident is raised.
             </p>
           )}
 
@@ -346,19 +348,18 @@ export default function GuestPortalPage() {
             routePath={routePlan?.path ?? []}
           />
 
-          <div className="space-y-2 border-t border-slate-800 pt-3">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <PhoneCall className="h-3.5 w-3.5" />
-              Nearby Emergency Helplines
+          <div className="space-y-2 border-t border-[#efeee9] pt-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5c5b57]">
+              Emergency Helplines
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {helplines.slice(0, 4).map((h, i) => (
                 <div
                   key={`${h.name}-${i}`}
-                  className="rounded border border-slate-800 bg-slate-950 px-3 py-2 text-xs"
+                  className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-xs"
                 >
-                  <p className="font-medium text-slate-200">{h.name}</p>
-                  <p className="text-emerald-400">{h.phone}</p>
+                  <p className="font-medium text-[#141413]">{h.name}</p>
+                  <p className="font-mono text-[#047857]">{h.phone}</p>
                 </div>
               ))}
             </div>
@@ -366,34 +367,39 @@ export default function GuestPortalPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-        <h2 className="mb-3 font-semibold text-white">Your Signal History</h2>
+      <div className="border border-[#dfddd4] bg-white p-6">
+        <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#141413]">
+          Signal History ({signals.length})
+        </h2>
         {signals.length === 0 ? (
-          <p className="text-sm text-slate-400">No signals submitted yet.</p>
+          <p className="text-sm text-[#5c5b57]">No signals submitted yet.</p>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-[#efeee9] border border-[#dfddd4]">
             {signals.map((s) => (
               <div
                 key={s.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-white">{s.type}</span> ·{" "}
-                  <span className="text-slate-300">
+                  <span className="font-mono font-semibold text-[#141413]">
+                    {s.type}
+                  </span>{" "}
+                  ·{" "}
+                  <span className="text-[#5c5b57]">
                     {s.rawText ?? s.audioRef ?? "One-tap SOS"}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">
-                    {s.category} (Sev {s.severity}/5)
+                <div className="flex items-center gap-2 font-mono">
+                  <span className="border border-[#dfddd4] bg-[#faf9f5] px-2 py-0.5 text-[#141413]">
+                    {s.category} · SEV {s.severity}/5
                   </span>
                   <span
-                    className={`rounded px-2 py-0.5 font-semibold ${
+                    className={`px-2 py-0.5 font-semibold ${
                       s.triageStatus === "ENRICHED"
-                        ? "bg-emerald-500/20 text-emerald-300"
+                        ? "bg-[#ecfdf5] text-[#047857]"
                         : s.triageStatus === "FALLBACK"
-                        ? "bg-amber-500/20 text-amber-300"
-                        : "bg-sky-500/20 text-sky-300"
+                        ? "bg-[#fef9e7] text-[#b45309]"
+                        : "bg-[#f7f6f2] text-[#5c5b57]"
                     }`}
                   >
                     {s.triageStatus === "PENDING"

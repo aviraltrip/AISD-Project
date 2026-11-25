@@ -1,46 +1,42 @@
 import Link from "next/link";
-import {
-  Activity,
-  Bot,
-  QrCode,
-  Radio,
-  Route,
-  ShieldCheck,
-  Siren,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 const PORTALS = [
   {
+    index: "01",
     href: "/kiosk",
     title: "Check-in Kiosk",
+    role: "GUEST ONBOARDING",
     description:
-      "Issue venue-scoped QR passes and guest tokens with room and mobility flags.",
-    icon: QrCode,
-    badge: "FR-01 / UJ-1",
+      "Issue venue-scoped QR passes and guest tokens bound to room and mobility accessibility flags.",
+    trace: "FR-01 / UJ-1",
   },
   {
+    index: "02",
     href: "/guest",
     title: "Guest Portal",
+    role: "DISTRESS & ROUTING",
     description:
       "One-tap SOS, multilingual text (EN/HI/KN), voice distress, and live hazard-aware evacuation routing.",
-    icon: Siren,
-    badge: "FR-02, FR-07",
+    trace: "FR-02, FR-07",
   },
   {
+    index: "03",
     href: "/staff",
-    title: "Staff Command Center",
+    title: "Staff Command",
+    role: "OPERATIONS CONSOLE",
     description:
-      "Raise/escalate incidents, triage signals, manage hazards, approve LangGraph agent proposals, and track dispatches.",
-    icon: Activity,
-    badge: "FR-03 to FR-11",
+      "Raise or escalate incidents, triage signals, manage hazards, approve agent proposals, and track dispatches.",
+    trace: "FR-03 — FR-11",
   },
   {
+    index: "04",
     href: "/responder",
-    title: "Responder Tactical View",
+    title: "Responder View",
+    role: "TACTICAL QUEUE",
     description:
-      "Token-scoped incident dispatch queue with one-click order acknowledgement.",
-    icon: Radio,
-    badge: "FR-05, FR-10",
+      "Incident-scoped dispatch queue with idempotent order acknowledgement.",
+    trace: "FR-05, FR-10",
   },
 ];
 
@@ -48,102 +44,110 @@ const ADRS = [
   {
     id: "ADR-001",
     title: "Persist-First Distress Ingestion",
-    detail: "Every SOS/Text/Voice signal is committed PENDING before AI/STT calls; degrades safely to rule-based triage.",
-    icon: Siren,
+    detail:
+      "Every SOS, text, or voice signal is committed PENDING in one transaction before any AI or STT call; degrades to rule-based triage.",
   },
   {
     id: "ADR-002",
     title: "Idempotent Dispatch Ledger",
-    detail: "Policy-driven responder selection with UNIQUE dispatch_key and bounded retries.",
-    icon: ShieldCheck,
+    detail:
+      "Policy-driven responder selection with UNIQUE dispatch_key and bounded delivery retries.",
   },
   {
     id: "ADR-003",
     title: "Pure Hazard-Aware Routing",
-    detail: "Min-heap Dijkstra over venue graph honoring accessibility & FIRE elevator rules.",
-    icon: Route,
+    detail:
+      "Min-heap Dijkstra over venue graph honoring stair-free mobility flags and FIRE elevator exclusions.",
+  },
+  {
+    id: "ADR-004",
+    title: "Scoped Access & Append-Only Audit",
+    detail:
+      "Role/venue/incident guards before every service call, single active incident per venue, and immutable incident_events.",
   },
   {
     id: "ADR-005",
     title: "Agents Propose, Core Disposes",
-    detail: "LangGraph.js graphs with PostgreSQL checkpoints propose hazards/dispatches for staff approval.",
-    icon: Bot,
+    detail:
+      "LangGraph.js graphs with PostgreSQL checkpoints propose hazards and dispatches; staff approval commits state.",
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className="space-y-8">
-      <section className="rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/30 p-6 sm:p-8">
-        <div className="max-w-3xl space-y-3">
-          <span className="inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-300">
-            ResQRoute Architecture v2.0
-          </span>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            AI Incident Response &amp; Evacuation Routing
-          </h1>
-          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-            Modular, persist-first emergency response platform for high-density
-            venues. Built with Next.js App Router, Prisma/PostgreSQL,
-            LangGraph.js propose-only agents, and deterministic hazard-aware
-            Dijkstra routing.
-          </p>
+    <div className="space-y-12">
+      <section className="border-b border-[#dfddd4] pb-8">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
+          <span>RESQROUTE ARCHITECTURE V2.0</span>
+          <span>/</span>
+          <span>NEXT.JS + PRISMA + LANGGRAPH.JS</span>
         </div>
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        {PORTALS.map((portal) => {
-          const Icon = portal.icon;
-          return (
-            <Link
-              key={portal.href}
-              href={portal.href}
-              className="group rounded-xl border border-slate-800 bg-slate-900/70 p-5 transition hover:border-rose-500/50 hover:bg-slate-900"
-            >
-              <div className="flex items-start justify-between">
-                <div className="rounded-lg bg-slate-800 p-2.5 text-rose-400 group-hover:bg-rose-500/20">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-mono text-slate-400">
-                  {portal.badge}
-                </span>
-              </div>
-              <h2 className="mt-4 text-lg font-semibold text-white">
-                {portal.title}
-              </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                {portal.description}
-              </p>
-            </Link>
-          );
-        })}
+        <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+          AI Incident Response &amp; Evacuation Routing
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5c5b57] sm:text-base">
+          Persist-first emergency triage, idempotent responder dispatch, and
+          deterministic hazard-aware evacuation routing for high-density venues.
+        </p>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-white">
-          Core Architecture Decisions
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ADRS.map((adr) => {
-            const Icon = adr.icon;
-            return (
-              <div
-                key={adr.id}
-                className="rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-              >
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400">
-                  <Icon className="h-4 w-4" />
-                  <span>{adr.id}</span>
+        <div className="flex items-center justify-between">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#5c5b57]">
+            Operational Portals
+          </h2>
+          <span className="font-mono text-xs text-[#5c5b57]">4 ROLES</span>
+        </div>
+        <div className="grid border-l border-t border-[#dfddd4] sm:grid-cols-2">
+          {PORTALS.map((portal) => (
+            <Link
+              key={portal.href}
+              href={portal.href}
+              className="group flex flex-col justify-between border-b border-r border-[#dfddd4] bg-white p-6 transition-colors hover:bg-[#faf9f5]"
+            >
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
+                  <span>
+                    {portal.index} · {portal.role}
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-[#5c5b57] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#141413]" />
                 </div>
-                <h3 className="mt-2 text-sm font-semibold text-white">
-                  {adr.title}
+                <h3 className="mt-4 text-lg font-semibold tracking-tight text-[#141413]">
+                  {portal.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  {adr.detail}
+                <p className="mt-1.5 text-sm leading-relaxed text-[#5c5b57]">
+                  {portal.description}
                 </p>
               </div>
-            );
-          })}
+              <div className="mt-6 pt-3 border-t border-[#efeee9] font-mono text-[11px] text-[#5c5b57]">
+                {portal.trace}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#5c5b57]">
+          Approved Architecture Decisions
+        </h2>
+        <div className="divide-y divide-[#dfddd4] border border-[#dfddd4] bg-white">
+          {ADRS.map((adr) => (
+            <div
+              key={adr.id}
+              className="grid gap-2 p-4 sm:grid-cols-12 sm:items-baseline sm:gap-4"
+            >
+              <span className="font-mono text-xs font-semibold text-[#141413] sm:col-span-2">
+                {adr.id}
+              </span>
+              <span className="text-sm font-medium text-[#141413] sm:col-span-3">
+                {adr.title}
+              </span>
+              <span className="text-sm text-[#5c5b57] sm:col-span-7">
+                {adr.detail}
+              </span>
+            </div>
+          ))}
         </div>
       </section>
     </div>

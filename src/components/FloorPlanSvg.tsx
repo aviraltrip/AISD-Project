@@ -35,8 +35,36 @@ export function FloorPlanSvg({
   const routeNodeSet = new Set(routePath);
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950 p-3">
-      <svg viewBox="0 0 110 60" className="h-64 w-full">
+    <div className="w-full overflow-hidden border border-[#dfddd4] bg-[#faf9f5] p-3">
+      <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#5c5b57]">
+        <span>Architectural Floor Graph</span>
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2 w-2 bg-[#047857]" /> Route / Exit
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2 w-2 bg-[#c81e1e]" /> Hazard
+          </span>
+        </div>
+      </div>
+      <svg viewBox="0 0 110 60" className="h-60 w-full">
+        <defs>
+          <pattern
+            id="cad-grid"
+            width="10"
+            height="10"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 10 0 L 0 0 0 10"
+              fill="none"
+              stroke="#ebe9e1"
+              strokeWidth="0.3"
+            />
+          </pattern>
+        </defs>
+        <rect width="110" height="60" fill="url(#cad-grid)" />
+
         {edges.map((edge) => {
           const from = nodeMap.get(edge.fromNodeId);
           const to = nodeMap.get(edge.toNodeId);
@@ -51,9 +79,9 @@ export function FloorPlanSvg({
               x2={to.x ?? 50}
               y2={to.y ?? 10}
               stroke={
-                isHazard ? "#ef4444" : isRoute ? "#10b981" : "#334155"
+                isHazard ? "#c81e1e" : isRoute ? "#047857" : "#b8b5aa"
               }
-              strokeWidth={isRoute ? 1.8 : 0.9}
+              strokeWidth={isRoute ? 1.6 : 0.7}
               strokeDasharray={isHazard ? "2,1" : undefined}
             />
           );
@@ -65,37 +93,50 @@ export function FloorPlanSvg({
           const cx = node.x ?? 10;
           const cy = node.y ?? 10;
 
-          let fill = "#1e293b";
-          let stroke = "#64748b";
+          let fill = "#ffffff";
+          let stroke = "#5c5b57";
           if (node.isExit) {
-            fill = "#064e3b";
-            stroke = "#10b981";
+            fill = "#ecfdf5";
+            stroke = "#047857";
           }
           if (isRoute) {
-            fill = "#059669";
-            stroke = "#34d399";
+            fill = "#047857";
+            stroke = "#064e3b";
           }
           if (isHazard) {
-            fill = "#7f1d1d";
-            stroke = "#ef4444";
+            fill = "#fef2f2";
+            stroke = "#c81e1e";
           }
 
           return (
             <g key={node.id}>
-              <circle
-                cx={cx}
-                cy={cy}
-                r={3.2}
-                fill={fill}
-                stroke={stroke}
-                strokeWidth={0.8}
-              />
+              {node.nodeType === "ROOM" ? (
+                <rect
+                  x={cx - 2.6}
+                  y={cy - 2.6}
+                  width={5.2}
+                  height={5.2}
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={0.8}
+                />
+              ) : (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={2.8}
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={0.8}
+                />
+              )}
               <text
                 x={cx}
-                y={cy - 4.5}
+                y={cy - 4.2}
                 textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="2.8"
+                fill={isHazard ? "#991b1b" : "#141413"}
+                fontSize="2.7"
+                fontFamily="monospace"
                 fontWeight="600"
               >
                 {node.code}

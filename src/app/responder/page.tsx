@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Radio, RefreshCw } from "lucide-react";
 import { DispatchOrder, Incident } from "@/domain/types";
 
 export default function ResponderPage() {
@@ -71,83 +70,78 @@ export default function ResponderPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="flex items-center gap-2">
-          <Radio className="h-6 w-6 text-emerald-400" />
-          <div>
-            <h1 className="text-xl font-bold text-white">
-              Responder Tactical View
-            </h1>
-            <p className="text-xs text-slate-400">
-              Incident-scoped dispatch queue and acknowledgement
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#dfddd4] bg-white p-4">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
+            04 // RESPONDER TACTICAL VIEW
+          </p>
+          <h1 className="text-xl font-semibold text-[#141413]">
+            Incident Dispatch Queue
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <select
             value={venueId}
             onChange={(e) => setVenueId(e.target.value)}
-            className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white"
+            className="border border-[#dfddd4] bg-[#faf9f5] px-2.5 py-1.5 font-mono text-xs text-[#141413]"
           >
             <option value="V-1">Venue V-1</option>
             <option value="V-2">Venue V-2</option>
           </select>
           <button
             onClick={() => void connectResponder()}
-            className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
+            className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-1.5 font-mono text-xs uppercase text-[#141413] hover:bg-[#efeee9]"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
             Sync
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-200">
+        <div className="border border-[#e9d8a6] bg-[#fef9e7] p-4 text-sm text-[#7c4a03]">
           {error}
         </div>
       )}
 
       {incident && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-white">
-              Incident {incident.id} ({incident.type})
+        <div className="space-y-4 border border-[#dfddd4] bg-white p-6">
+          <div className="flex items-center justify-between border-b border-[#efeee9] pb-3">
+            <span className="font-mono text-sm font-semibold text-[#141413]">
+              {incident.id} · {incident.type}
             </span>
-            <span className="rounded bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
-              Severity {incident.severity}/5
+            <span className="bg-[#c81e1e] px-2.5 py-0.5 font-mono text-xs font-semibold text-white tabular-nums">
+              SEV {incident.severity}/5
             </span>
           </div>
 
           {orders.length === 0 ? (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[#5c5b57]">
               No dispatch orders assigned to this incident yet.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-[#efeee9] border border-[#dfddd4]">
               {orders.map((o) => (
                 <div
                   key={o.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm"
+                  className="flex items-center justify-between p-4 text-sm"
                 >
                   <div>
-                    <p className="font-semibold uppercase text-white">
+                    <p className="font-mono font-semibold uppercase text-[#141413]">
                       {o.responderType} ({o.channel})
                     </p>
-                    <p className="text-xs text-slate-400">
-                      Status: {o.status} · Key: {o.dispatchKey}
+                    <p className="font-mono text-xs text-[#5c5b57]">
+                      STATUS {o.status} · KEY {o.dispatchKey}
                     </p>
                   </div>
                   {o.status === "SENT" ? (
                     <button
                       onClick={() => void acknowledge(o.id)}
-                      className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="bg-[#047857] px-3.5 py-2 font-mono text-xs font-semibold uppercase text-white hover:bg-[#065f46]"
                     >
-                      <CheckCircle2 className="h-4 w-4" />
                       Acknowledge
                     </button>
                   ) : (
-                    <span className="rounded bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300">
+                    <span className="border border-[#dfddd4] bg-[#faf9f5] px-2.5 py-1 font-mono text-xs font-semibold text-[#141413]">
                       {o.status}
                     </span>
                   )}
