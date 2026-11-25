@@ -36,6 +36,7 @@ export function StaffCommandPage() {
   const [alarmType, setAlarmType] = useState<IncidentType>("FIRE");
   const [alarmSeverity, setAlarmSeverity] = useState(4);
   const [hazardTargetId, setHazardTargetId] = useState("N-STAIR-A");
+  const [confirmClose, setConfirmClose] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const ensureStaffSession = useCallback(async (vId: string) => {
@@ -141,6 +142,9 @@ export function StaffCommandPage() {
     await refreshAll();
   }
 
+  const activeHazardsCount = hazards.filter((h) => !h.cleared_at).length;
+  const pendingProposalsCount = proposals.filter((p) => p.status === "PENDING").length;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border border-[#dfddd4] bg-white p-4">
@@ -155,6 +159,7 @@ export function StaffCommandPage() {
             value={venueId}
             onChange={(e) => {
               setStaffToken(null);
+              setConfirmClose(false);
               setVenueId(e.target.value);
             }}
             className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-1.5 text-sm text-[#141413]"
@@ -174,8 +179,55 @@ export function StaffCommandPage() {
         </div>
       </div>
 
+      <div className="grid grid-cols-2 border-l border-t border-[#dfddd4] bg-white sm:grid-cols-5">
+        <div className="border-b border-r border-[#dfddd4] p-3.5">
+          <span className="block font-mono text-[10px] uppercase text-[#5c5b57]">
+            Incident State
+          </span>
+          <span
+            className={`mt-1 block font-mono text-sm font-semibold ${
+              activeIncident ? "text-[#c81e1e]" : "text-[#047857]"
+            }`}
+          >
+            {activeIncident ? `ACTIVE (${activeIncident.type})` : "STANDBY"}
+          </span>
+        </div>
+        <div className="border-b border-r border-[#dfddd4] p-3.5">
+          <span className="block font-mono text-[10px] uppercase text-[#5c5b57]">
+            Guests
+          </span>
+          <span className="mt-1 block font-mono text-lg font-semibold text-[#141413] tabular-nums">
+            {roster.length}
+          </span>
+        </div>
+        <div className="border-b border-r border-[#dfddd4] p-3.5">
+          <span className="block font-mono text-[10px] uppercase text-[#5c5b57]">
+            Signals
+          </span>
+          <span className="mt-1 block font-mono text-lg font-semibold text-[#141413] tabular-nums">
+            {signals.length}
+          </span>
+        </div>
+        <div className="border-b border-r border-[#dfddd4] p-3.5">
+          <span className="block font-mono text-[10px] uppercase text-[#5c5b57]">
+            Active Hazards
+          </span>
+          <span className="mt-1 block font-mono text-lg font-semibold text-[#141413] tabular-nums">
+            {activeHazardsCount}
+          </span>
+        </div>
+        <div className="border-b border-r border-[#dfddd4] p-3.5">
+          <span className="block font-mono text-[10px] uppercase text-[#5c5b57]">
+            Pending Proposals
+          </span>
+          <span className="mt-1 block font-mono text-lg font-semibold text-[#141413] tabular-nums">
+            {pendingProposalsCount}
+          </span>
+        </div>
+      </div>
+
       {error && (
-        <div className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
+        <div role="alert" className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
           {error}
         </div>
       )}
@@ -228,18 +280,28 @@ export function StaffCommandPage() {
                 >
                   Dispatch
                 </button>
-                <button
-                  onClick={() =>
-                    void callStaffApi("/api/staff/incident", "POST", {
-                      venue_id: venueId,
-                      action: "CLOSE",
-                      incident_id: activeIncident.id,
-                    })
-                  }
-                  className="border border-[#dfddd4] bg-white px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#141413] hover:bg-[#f7f6f2]"
-                >
-                  Close
-                </button>
+                {!confirmClose ? (
+                  <button
+                    onClick={() => setConfirmClose(true)}
+                    className="border border-[#dfddd4] bg-white px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#141413] hover:bg-[#f7f6f2]"
+                  >
+                    Close
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setConfirmClose(false);
+                      void callStaffApi("/api/staff/incident", "POST", {
+                        venue_id: venueId,
+                        action: "CLOSE",
+                        incident_id: activeIncident.id,
+                      });
+                    }}
+                    className="bg-[#c81e1e] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-white hover:bg-[#991b1b]"
+                  >
+                    Confirm Close
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -288,7 +350,13 @@ export function StaffCommandPage() {
             </h2>
             <span className="font-mono text-[11px] text-[#5c5b57]">FR-06</span>
           </div>
-          <FloorPlanSvg nodes={graph.nodes} edges={graph.edges} hazards={hazards} />
+          <FloorPlanSvg
+            nodes={graph.nodes}
+            edges={graph.edges}
+            hazards={hazards}
+            selectedNodeId={hazardTargetId}
+            onSelectNode={setHazardTargetId}
+          />
           {activeIncident && (
             <div className="flex gap-2">
               <select
@@ -451,7 +519,12 @@ export function StaffCommandPage() {
               <p className="p-3 text-xs text-[#5c5b57]">No signals received.</p>
             ) : (
               signals.map((s) => (
-                <div key={s.id} className="flex items-center justify-between p-3 text-xs">
+                <div
+                  key={s.id}
+                  className={`flex items-center justify-between border-l-4 p-3 text-xs ${
+                    s.severity >= 4 ? "border-l-[#c81e1e]" : "border-l-[#dfddd4]"
+                  }`}
+                >
                   <div>
                     <span className="font-mono font-semibold text-[#141413]">{s.type}</span> ·{" "}
                     <span className="text-[#5c5b57]">
