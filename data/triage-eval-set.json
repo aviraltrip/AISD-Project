@@ -1,0 +1,82 @@
+[
+  {
+    "id": "EVAL-EN-01",
+    "language": "EN",
+    "text": "Smoke in my room",
+    "expectedCategory": "FIRE",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-EN-02",
+    "language": "EN",
+    "text": "Guest collapsed and unconscious in hallway",
+    "expectedCategory": "MEDICAL",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-EN-03",
+    "language": "EN",
+    "text": "Armed intruder near the lobby",
+    "expectedCategory": "SECURITY",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-EN-04",
+    "language": "EN",
+    "text": "hello need assistance",
+    "expectedCategory": "GENERAL",
+    "minSeverity": 1,
+    "maxSeverity": 3
+  },
+  {
+    "id": "EVAL-HI-01",
+    "language": "HI",
+    "text": "मेरे कमरे में आग लगी है",
+    "expectedCategory": "FIRE",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-HI-02",
+    "language": "HI",
+    "text": "यहाँ किसी को चोट लगी है और खून बह रहा है",
+    "expectedCategory": "MEDICAL",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-HI-03",
+    "language": "HI",
+    "text": "हथियार के साथ हमलावर अंदर आया है",
+    "expectedCategory": "SECURITY",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-KN-01",
+    "language": "KN",
+    "text": "ನನ್ನ ಕೋಣೆಯಲ್ಲಿ ಬೆಂಕಿ ಇದೆ",
+    "expectedCategory": "FIRE",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-KN-02",
+    "language": "KN",
+    "text": "ರಕ್ತ ಬರುತ್ತಿದೆ ಮತ್ತು ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ",
+    "expectedCategory": "MEDICAL",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  },
+  {
+    "id": "EVAL-KN-03",
+    "language": "KN",
+    "text": "ಚಾಕು ಹಿಡಿದ ವ್ಯಕ್ತಿ ದಾಳಿ ಮಾಡುತ್ತಿದ್ದಾನೆ",
+    "expectedCategory": "SECURITY",
+    "minSeverity": 4,
+    "maxSeverity": 5
+  }
+]
