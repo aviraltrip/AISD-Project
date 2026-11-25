@@ -21,6 +21,8 @@ export function KioskPage() {
     token: string;
     roomCode: string;
     name: string;
+    mobilityFlag: boolean;
+    floor: number;
   } | null>(null);
 
   useEffect(() => {
@@ -89,6 +91,8 @@ export function KioskPage() {
         token: data.token,
         roomCode: data.guest.room_code,
         name: data.guest.name,
+        mobilityFlag: Boolean(data.guest.mobility_flag),
+        floor: Number(data.guest.floor ?? 1),
       });
     } catch {
       setError("Network error during check-in");
@@ -113,13 +117,17 @@ export function KioskPage() {
 
       <form onSubmit={handleCheckIn} className="space-y-5 border border-[#dfddd4] bg-white p-6">
         <div>
-          <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+          <label
+            htmlFor="kiosk-venue"
+            className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]"
+          >
             Venue
           </label>
           <select
+            id="kiosk-venue"
             value={venueId}
             onChange={(e) => setVenueId(e.target.value)}
-            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413]"
           >
             {venues.map((v) => (
               <option key={v.id} value={v.id}>
@@ -131,27 +139,35 @@ export function KioskPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+            <label
+              htmlFor="kiosk-name"
+              className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]"
+            >
               Guest Name
             </label>
             <input
+              id="kiosk-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Aarav Sharma"
-              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413]"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+            <label
+              htmlFor="kiosk-room"
+              className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]"
+            >
               Room / Zone
             </label>
             <select
+              id="kiosk-room"
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value)}
-              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+              className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413]"
             >
               {rooms.length > 0 ? (
                 rooms.map((r) => (
@@ -167,15 +183,19 @@ export function KioskPage() {
         </div>
 
         <div>
-          <label className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]">
+          <label
+            htmlFor="kiosk-qr"
+            className="block font-mono text-xs font-medium uppercase tracking-wider text-[#5c5b57]"
+          >
             QR Pass Code (Optional)
           </label>
           <input
+            id="kiosk-qr"
             type="text"
             value={qrCode}
             onChange={(e) => setQrCode(e.target.value)}
             placeholder="Re-scan existing QR code for idempotent pass retrieval"
-            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+            className="mt-1.5 w-full border border-[#dfddd4] bg-[#faf9f5] px-3 py-2 text-sm text-[#141413]"
           />
         </div>
 
@@ -197,7 +217,7 @@ export function KioskPage() {
         </label>
 
         {error && (
-          <div className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
+          <div role="alert" className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
             {error}
           </div>
         )}
@@ -212,29 +232,62 @@ export function KioskPage() {
       </form>
 
       {issued && (
-        <div className="space-y-4 border border-[#047857] bg-white p-5">
+        <div
+          aria-live="polite"
+          className="space-y-4 border-2 border-[#047857] bg-white p-5"
+        >
           <div className="flex items-center justify-between border-b border-[#efeee9] pb-3">
-            <span className="font-mono text-xs font-semibold uppercase text-[#047857]">
-              PASS ISSUED · CHECKED_IN
-            </span>
-            <span className="font-mono text-xs text-[#5c5b57]">{issued.roomCode}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 font-mono text-xs">
             <div>
-              <span className="text-[#5c5b57]">GUEST:</span>{" "}
-              <span className="text-[#141413]">{issued.name}</span>
+              <span className="font-mono text-xs font-semibold uppercase text-[#047857]">
+                BOARDING / EMERGENCY PASS · CHECKED_IN
+              </span>
+              <p className="mt-0.5 text-base font-semibold text-[#141413]">
+                {issued.name}
+              </p>
             </div>
-            <div>
-              <span className="text-[#5c5b57]">ID:</span>{" "}
-              <span className="text-[#141413]">{issued.guestId}</span>
+            <svg viewBox="0 0 24 24" className="h-10 w-10 border border-[#dfddd4] bg-[#faf9f5] p-1" aria-hidden="true">
+              <rect x="2" y="2" width="7" height="7" fill="#141413" />
+              <rect x="15" y="2" width="7" height="7" fill="#141413" />
+              <rect x="2" y="15" width="7" height="7" fill="#141413" />
+              <rect x="11" y="11" width="4" height="4" fill="#141413" />
+              <rect x="17" y="15" width="5" height="7" fill="#141413" />
+            </svg>
+          </div>
+          <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+            <div className="border border-[#efeee9] bg-[#faf9f5] p-2">
+              <span className="block text-[10px] text-[#5c5b57]">ROOM</span>
+              <span className="font-semibold text-[#141413]">{issued.roomCode}</span>
+            </div>
+            <div className="border border-[#efeee9] bg-[#faf9f5] p-2">
+              <span className="block text-[10px] text-[#5c5b57]">FLOOR</span>
+              <span className="font-semibold text-[#141413] tabular-nums">F{issued.floor}</span>
+            </div>
+            <div className="border border-[#efeee9] bg-[#faf9f5] p-2">
+              <span className="block text-[10px] text-[#5c5b57]">MOBILITY</span>
+              <span className="font-semibold text-[#141413]">
+                {issued.mobilityFlag ? "STEP-FREE" : "STANDARD"}
+              </span>
             </div>
           </div>
-          <button
-            onClick={() => navigate("/guest")}
-            className="w-full bg-[#047857] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#065f46]"
-          >
-            Open Guest Emergency Portal →
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => navigate("/guest")}
+              className="flex-1 bg-[#047857] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#065f46]"
+            >
+              Open Guest Emergency Portal →
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIssued(null);
+                setName("");
+                setQrCode("");
+              }}
+              className="border border-[#dfddd4] bg-[#faf9f5] px-4 py-2.5 font-mono text-xs uppercase text-[#141413] hover:bg-[#efeee9]"
+            >
+              Reset
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -38,6 +38,7 @@ export function GuestPortalPage() {
     edges: [],
   });
   const [hazards] = useState<Hazard[]>([]);
+  const [sseConnected, setSseConnected] = useState(false);
   const [textInput, setTextInput] = useState("");
   const [voiceDuration, setVoiceDuration] = useState("10");
   const [submitting, setSubmitting] = useState(false);
@@ -104,6 +105,8 @@ export function GuestPortalPage() {
     const sse = new EventSource(
       `/api/events/stream?venue_id=${encodeURIComponent(session.venueId)}`
     );
+    sse.onopen = () => setSseConnected(true);
+    sse.onerror = () => setSseConnected(false);
     sse.onmessage = () => void refreshState();
     return () => sse.close();
   }, [session, refreshState]);
@@ -187,21 +190,26 @@ export function GuestPortalPage() {
             </span>
           </p>
         </div>
-        <button
-          onClick={() => void refreshState()}
-          className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-1.5 font-mono text-xs uppercase text-[#141413] hover:bg-[#efeee9]"
-        >
-          Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] text-[#5c5b57]">
+            {sseConnected ? "LIVE SSE" : "CONNECTING"}
+          </span>
+          <button
+            onClick={() => void refreshState()}
+            className="border border-[#dfddd4] bg-[#faf9f5] px-3 py-1.5 font-mono text-xs uppercase text-[#141413] hover:bg-[#efeee9]"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
+        <div role="alert" className="border border-[#c81e1e] bg-[#fef2f2] p-3 text-sm text-[#991b1b]">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="border border-[#047857] bg-[#ecfdf5] p-3 text-sm text-[#065f46]">
+        <div role="status" aria-live="polite" className="border border-[#047857] bg-[#ecfdf5] p-3 text-sm text-[#065f46]">
           {feedback}
         </div>
       )}
@@ -233,7 +241,7 @@ export function GuestPortalPage() {
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder="Describe your emergency in English, Hindi, or Kannada..."
-              className="w-full border border-[#dfddd4] bg-[#faf9f5] p-3 text-sm text-[#141413] focus:border-[#141413] focus:outline-none"
+              className="w-full border border-[#dfddd4] bg-[#faf9f5] p-3 text-sm text-[#141413]"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -278,7 +286,7 @@ export function GuestPortalPage() {
               max={60}
               value={voiceDuration}
               onChange={(e) => setVoiceDuration(e.target.value)}
-              className="w-20 border border-[#dfddd4] bg-[#faf9f5] px-2 py-1 font-mono text-xs text-[#141413]"
+              className="w-20 border border-[#dfddd4] bg-[#faf9f5] px-2 py-1 font-mono text-xs text-[#141413] tabular-nums"
             />
             <button
               type="button"
@@ -311,7 +319,7 @@ export function GuestPortalPage() {
           </div>
 
           {noSafeRoute ? (
-            <div className="border border-[#c81e1e] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
+            <div role="alert" className="border border-[#c81e1e] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
               <p className="font-mono text-xs font-semibold uppercase">
                 NO SAFE EVACUATION ROUTE
               </p>
@@ -321,12 +329,21 @@ export function GuestPortalPage() {
               </p>
             </div>
           ) : routePlan ? (
-            <div className="border border-[#047857] bg-[#ecfdf5] p-3.5">
-              <p className="font-mono text-sm font-semibold text-[#065f46]">
-                {routePlan.path.join(" → ")}
-              </p>
-              <p className="mt-1 font-mono text-xs text-[#047857] tabular-nums">
-                DISTANCE {routePlan.total_cost}m · VERSION {routePlan.version}
+            <div className="space-y-3 border border-[#047857] bg-[#ecfdf5] p-3.5">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                {routePlan.path.map((step, idx) => (
+                  <span key={`${step}-${idx}`} className="flex items-center gap-1.5">
+                    <span className="border border-[#047857] bg-white px-2 py-0.5 font-semibold text-[#065f46]">
+                      {String(idx + 1).padStart(2, "0")} {step}
+                    </span>
+                    {idx < routePlan.path.length - 1 && (
+                      <span className="text-[#047857]">→</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+              <p className="font-mono text-xs text-[#047857] tabular-nums">
+                TOTAL DISTANCE {routePlan.total_cost}m · PLAN v{routePlan.version}
               </p>
             </div>
           ) : (
