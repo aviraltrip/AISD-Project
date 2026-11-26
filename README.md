@@ -10,3 +10,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 - **Hazard-Aware Evacuation Routing**: Pure min-heap Dijkstra (`heapq`) excludes active hazards, enforces step-free routes for mobility-flagged guests, blocks elevators during `FIRE`, and returns an explicit `NoSafeRouteError` when no exit is reachable.
 - **Scoped Access & Auditability**: HMAC-SHA256 actor tokens (`GUEST`, `STAFF`, `RESPONDER`) scoped to venue and incident, single active incident per venue, soft guest removal preserving distress history, and an append-only `incident_events` timeline.
 
+## Tech Stack
+
+- **Frontend (`frontend/`)**: React 19, TypeScript, Vite, Tailwind CSS v4, Server-Sent Events (`EventSource`)
+- **Backend (`backend/`)**: Python, FastAPI, LangGraph, SQLAlchemy 2.0 (async), Alembic, PostgreSQL
+- **External Integrations**: OpenRouter (LLM), AssemblyAI (STT), Twilio (SMS/Voice), OpenStreetMap Overpass (nearby helplines)
+
