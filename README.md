@@ -40,3 +40,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 
 ### Backend (`:8000`)
 ```bash
+cd backend
+uv venv .venv
+uv pip install --python .venv/Scripts/python.exe -e ".[dev]"
+.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+
