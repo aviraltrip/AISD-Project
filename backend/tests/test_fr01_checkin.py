@@ -94,7 +94,7 @@ async def test_uj1_token_resolves_only_to_that_guest_and_venue() -> None:
         token=token,
         allowed_roles=(ActorRole.GUEST,),
         venue_id="V-1",
-        repos=h.repos,  # type: ignore[arg-type]
+        repos=h.repos,
         guest_id=guest.id,
     )
     state, _ = await h.guest_service.get_guest_state(actor, "V-1", guest.id)
@@ -105,7 +105,7 @@ async def test_uj1_token_resolves_only_to_that_guest_and_venue() -> None:
             token=token,
             allowed_roles=(ActorRole.GUEST,),
             venue_id="V-1",
-            repos=h.repos,  # type: ignore[arg-type]
+            repos=h.repos,
             guest_id="G-102",
         )
     with pytest.raises(ScopeViolationError):
@@ -113,7 +113,7 @@ async def test_uj1_token_resolves_only_to_that_guest_and_venue() -> None:
             token=token,
             allowed_roles=(ActorRole.GUEST,),
             venue_id="V-2",
-            repos=h.repos,  # type: ignore[arg-type]
+            repos=h.repos,
             guest_id=guest.id,
         )
     with pytest.raises(ScopeViolationError):
@@ -121,6 +121,6 @@ async def test_uj1_token_resolves_only_to_that_guest_and_venue() -> None:
             token=f"{token}tampered",
             allowed_roles=(ActorRole.GUEST,),
             venue_id="V-1",
-            repos=h.repos,  # type: ignore[arg-type]
+            repos=h.repos,
             guest_id=guest.id,
         )
