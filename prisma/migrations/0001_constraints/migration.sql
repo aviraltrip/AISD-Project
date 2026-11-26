@@ -1,9 +1,7 @@
--- Partial unique index: strictly one ACTIVE incident per venue (ADR-004, FR-04)
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_incident_per_venue
   ON incidents (venue_id)
   WHERE status = 'ACTIVE';
 
--- Append-only enforcement on incident_events (ADR-004, FR-11, RR-141)
 CREATE OR REPLACE FUNCTION prevent_incident_events_mutation()
 RETURNS TRIGGER AS $$
 BEGIN
