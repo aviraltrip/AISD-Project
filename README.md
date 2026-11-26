@@ -46,3 +46,9 @@ uv pip install --python .venv/Scripts/python.exe -e ".[dev]"
 .venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
 
+### Frontend (`:5173`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
