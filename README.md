@@ -52,3 +52,9 @@ cd frontend
 npm install
 npm run dev
 ```
+
+### Docker Compose
+```bash
+docker compose up --build
+```
+
