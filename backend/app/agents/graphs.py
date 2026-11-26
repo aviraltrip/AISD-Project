@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, TypedDict
 
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -71,7 +72,7 @@ class ResQRouteAgents:
             return None
         return ChatOpenAI(
             model=settings.openrouter_model,
-            api_key=settings.openrouter_api_key,  # type: ignore[arg-type]
+            api_key=SecretStr(settings.openrouter_api_key),
             base_url="https://openrouter.ai/api/v1",
             temperature=0,
         )
