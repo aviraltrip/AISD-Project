@@ -14,6 +14,7 @@ from app.ports.providers import (
     TriageProvider,
     TriageProviderResult,
 )
+from app.ports.repositories import Repositories
 from app.repositories.memory import MemoryStore, create_memory_repositories
 from app.seed import seed_memory_store
 from app.services.dispatch_service import DispatchService
@@ -27,7 +28,7 @@ from app.services.triage_service import TriageService
 @dataclass
 class Harness:
     store: MemoryStore
-    repos: object
+    repos: Repositories
     guest_service: GuestService
     incident_service: IncidentService
     triage_service: TriageService
@@ -102,7 +103,7 @@ def build_harness(
         call_order.append("DB_INSERT_SIGNAL")
         return await orig_create(*args, **kwargs)
 
-    repos.signals.create = tracked_create  # type: ignore[method-assign]
+    setattr(repos.signals, "create", tracked_create)
 
     triage_holder: list[TriageProvider | None] = [_DefaultTriage(call_order)]
     stt_holder: list[TranscriptionProvider | None] = [_DefaultStt(call_order)]
