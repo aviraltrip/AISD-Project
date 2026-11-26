@@ -45,15 +45,25 @@ async def test_rr7_to_rr12_persist_first_and_unicode() -> None:
 
 async def test_rr13_to_rr25_validation_idempotency_and_rollback() -> None:
     h = build_harness(seed_active_incident=False)
-    for bad in (
-        {"signal_type": "PHONE"},
-        {"signal_type": "TEXT", "raw_text": "   "},
-        {"signal_type": "TEXT", "raw_text": "a" * 1001},
-        {"signal_type": "VOICE", "audio_ref": "v://1", "audio_duration_sec": 5, "audio_byte_length": 0},
-        {"signal_type": "VOICE", "audio_ref": "v://1", "audio_duration_sec": 60.1},
-    ):
+    invalid_cases: list[tuple[str, str | None, str | None, float | None, int | None]] = [
+        ("PHONE", None, None, None, None),
+        ("TEXT", "   ", None, None, None),
+        ("TEXT", "a" * 1001, None, None, None),
+        ("VOICE", None, "v://1", 5.0, 0),
+        ("VOICE", None, "v://1", 60.1, None),
+    ]
+    for sig_type, text, audio_ref, duration, byte_len in invalid_cases:
         with pytest.raises(InvalidSignalError):
-            await h.incident_service.submit_distress_signal(GUEST_101, "V-1", "G-101", **bad)  # type: ignore[arg-type]
+            await h.incident_service.submit_distress_signal(
+                GUEST_101,
+                "V-1",
+                "G-101",
+                sig_type,
+                raw_text=text,
+                audio_ref=audio_ref,
+                audio_duration_sec=duration,
+                audio_byte_length=byte_len,
+            )
 
     s1, c1 = await h.incident_service.submit_distress_signal(
         GUEST_101, "V-1", "G-101", "TEXT", raw_text="Smoke", idempotency_key="K-REP"
