@@ -58,3 +58,9 @@ npm run dev
 docker compose up --build
 ```
 
+## Verification
+
+```bash
+cd backend && .venv\Scripts\python.exe -m pytest -v
+cd frontend && npm run build
+```
