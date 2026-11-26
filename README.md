@@ -64,4 +64,3 @@ docker compose up --build
 cd backend && .venv\Scripts\python.exe -m pytest -v
 cd frontend && npm run build
 ```
-
