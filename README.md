@@ -16,3 +16,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 - **Backend (`backend/`)**: Python, FastAPI, LangGraph, SQLAlchemy 2.0 (async), Alembic, PostgreSQL
 - **External Integrations**: OpenRouter (LLM), AssemblyAI (STT), Twilio (SMS/Voice), OpenStreetMap Overpass (nearby helplines)
 
+## Project Layout
+
+```text
+â”œâ”€â”€ backend/
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ domain/        # Pure business rules, routing, triage fallback, domain errors
