@@ -34,3 +34,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 â”œâ”€â”€ frontend/              # React + Vite Swiss-grid operational console
 â”œâ”€â”€ data/                  # Human-labelled EN/HI/KN triage evaluation set
 â””â”€â”€ docker-compose.yml     # PostgreSQL + FastAPI + React
+```
+
+## Quick Start
+
+### Backend (`:8000`)
+```bash
