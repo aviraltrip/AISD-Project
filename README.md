@@ -28,3 +28,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 â”‚   â”‚   â”œâ”€â”€ guards/        # HMAC-SHA256 token auth and venue/incident scope checks
 â”‚   â”‚   â”œâ”€â”€ services/      # Guest, Incident, Triage, Dispatch, Routing, Proposal
 â”‚   â”‚   â”œâ”€â”€ agents/        # LangGraph StateGraphs and propose-only toolkit
+â”‚   â”‚   â””â”€â”€ api/           # FastAPI REST endpoints and SSE stream
+â”‚   â”œâ”€â”€ alembic/           # PostgreSQL migrations and constraints
+â”‚   â””â”€â”€ tests/             # Pytest TDR suite (FR-01 to FR-12)
+â”œâ”€â”€ frontend/              # React + Vite Swiss-grid operational console
+â”œâ”€â”€ data/                  # Human-labelled EN/HI/KN triage evaluation set
+â””â”€â”€ docker-compose.yml     # PostgreSQL + FastAPI + React
