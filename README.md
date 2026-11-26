@@ -22,3 +22,9 @@ Real-time AI incident response, automated responder dispatch, and hazard-aware e
 â”œâ”€â”€ backend/
 â”‚   â”œâ”€â”€ app/
 â”‚   â”‚   â”œâ”€â”€ domain/        # Pure business rules, routing, triage fallback, domain errors
+â”‚   â”‚   â”œâ”€â”€ ports/         # Provider and repository interfaces
+â”‚   â”‚   â”œâ”€â”€ adapters/      # OpenRouter, AssemblyAI, Twilio, Overpass clients
+â”‚   â”‚   â”œâ”€â”€ repositories/  # PostgreSQL (SKIP LOCKED) and in-memory repositories
+â”‚   â”‚   â”œâ”€â”€ guards/        # HMAC-SHA256 token auth and venue/incident scope checks
+â”‚   â”‚   â”œâ”€â”€ services/      # Guest, Incident, Triage, Dispatch, Routing, Proposal
+â”‚   â”‚   â”œâ”€â”€ agents/        # LangGraph StateGraphs and propose-only toolkit
