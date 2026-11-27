@@ -2,11 +2,7 @@
 
 :root {
   --bg-canvas: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #efeee9;
-  --border-hairline: #dfddd4;
   --ink-primary: #141413;
-  --ink-muted: #5c5b57;
 }
 
 body {
