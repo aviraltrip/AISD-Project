@@ -1,4 +1,4 @@
-﻿# ResQRoute
+﻿# ResQRoute 2.0
 
 Emergency distress triage, idempotent responder dispatch, and hazard-aware evacuation routing for high-density venues.
 
