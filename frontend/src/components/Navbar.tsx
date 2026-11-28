@@ -3,14 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 interface HealthStatus {
   status: string;
-  degradedMode: boolean;
   dbError?: string | null;
-  providers?: {
-    openrouter: boolean;
-    assemblyai: boolean;
-    twilio: boolean;
-    database: boolean;
-  };
 }
 
 const NAV_LINKS = [
@@ -46,7 +39,6 @@ export function Navbar() {
         if (active) {
           setHealth({
             status: "degraded",
-            degradedMode: true,
             dbError: "FastAPI backend unreachable",
           });
         }
@@ -105,45 +97,6 @@ export function Navbar() {
           </span>
         </div>
       </div>
-
-      {health?.degradedMode && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="border-t border-[#e9d8a6] bg-[#fef9e7] px-4 py-2 text-xs text-[#7c4a03]"
-        >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-semibold uppercase">
-                [DEGRADED MODE]
-              </span>
-              <span>
-                {health.dbError
-                  ? `Backend error: ${health.dbError}`
-                  : "Rule-based triage & manual dispatch active."}
-              </span>
-            </div>
-            {health.providers && (
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase">
-                {(["openrouter", "assemblyai", "twilio", "database"] as const).map(
-                  (key) => (
-                    <span
-                      key={key}
-                      className={`border px-1.5 py-0.5 ${
-                        health.providers?.[key]
-                          ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]"
-                          : "border-[#e9d8a6] bg-white text-[#92400e]"
-                      }`}
-                    >
-                      {key}: {health.providers?.[key] ? "ON" : "OFF"}
-                    </span>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </header>
   );
 }

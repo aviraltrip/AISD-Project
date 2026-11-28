@@ -77,12 +77,7 @@ export function OverviewPage() {
   return (
     <div className="space-y-12">
       <section className="border-b border-[#dfddd4] pb-8">
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-[#5c5b57]">
-          <span>RESQROUTE ARCHITECTURE V2.0</span>
-          <span>/</span>
-          <span>REACT + FASTAPI + PYTHON LANGGRAPH</span>
-        </div>
-        <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+        <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
           AI Incident Response &amp; Evacuation Routing
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5c5b57] sm:text-base">
