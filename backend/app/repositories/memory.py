@@ -518,9 +518,9 @@ class _MemoryRoutePlanRepo(RoutePlanRepository):
                 plan.venue_id == venue_id
                 and plan.incident_id == incident_id
                 and plan.guest_id == guest_id
+                and (latest is None or plan.version > latest.version)
             ):
-                if latest is None or plan.version > latest.version:
-                    latest = plan
+                latest = plan
         return latest
 
     async def save(

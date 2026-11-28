@@ -192,9 +192,8 @@ class _PgUnitOfWork(UnitOfWork):
         self._factory = session_factory
 
     async def run_in_transaction(self, fn: Callable[[Any], Awaitable[T]]) -> T:
-        async with self._factory() as session:
-            async with session.begin():
-                return await fn(session)
+        async with self._factory() as session, session.begin():
+            return await fn(session)
 
 
 class _PgVenueRepo(VenueRepository):

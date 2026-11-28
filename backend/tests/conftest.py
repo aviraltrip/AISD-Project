@@ -103,7 +103,7 @@ def build_harness(
         call_order.append("DB_INSERT_SIGNAL")
         return await orig_create(*args, **kwargs)
 
-    setattr(repos.signals, "create", tracked_create)
+    repos.signals.create = tracked_create
 
     triage_holder: list[TriageProvider | None] = [_DefaultTriage(call_order)]
     stt_holder: list[TranscriptionProvider | None] = [_DefaultStt(call_order)]

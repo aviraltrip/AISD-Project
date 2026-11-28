@@ -35,9 +35,12 @@ async def enforce_scope(
         if guest_id is not None and guest_id != actor_guest_id:
             raise ScopeViolationError("Guest cannot access or modify another guest")
 
-    if actor.role == ActorRole.RESPONDER and incident_id is not None:
-        if actor.incident_id != incident_id:
-            raise ScopeViolationError("Responder token is not scoped to this incident")
+    if (
+        actor.role == ActorRole.RESPONDER
+        and incident_id is not None
+        and actor.incident_id != incident_id
+    ):
+        raise ScopeViolationError("Responder token is not scoped to this incident")
 
 
 async def resolve_and_authorize(
