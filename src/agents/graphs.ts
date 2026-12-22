@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { Annotation, Command, END, MemorySaver, START, StateGraph } from "@langchain/langgraph";
+import { Annotation, END, interrupt, MemorySaver, START, StateGraph } from "@langchain/langgraph";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import { classifyByRules, detectLanguage, validateProviderTriageOutput } from "@/domain/triage-rules";
 import type { Actor, IncidentType, Proposal } from "@/domain/types";
@@ -261,8 +261,6 @@ export class ResQRouteAgents {
         if (state.proposalStatus !== "PENDING") {
           return { decisionApproved: state.proposalStatus === "APPROVED" };
         }
-        const decision = Command ? undefined : undefined;
-        void decision;
         // LangGraph interrupt() pauses execution and checkpoints state in PostgreSQL/MemorySaver
         const resumed = interrupt({
           proposalId: state.proposalId,
