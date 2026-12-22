@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Venue {
+  id                  String   @id
+  name                String
+  venueType           String   @default("HOTEL") @map("venue_type")
+  autoApproveProposals Boolean @default(false) @map("auto_approve_proposals")
+  latitude            Float?
+  longitude           Float?
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  graphNodes      GraphNode[]
+  graphEdges      GraphEdge[]
+  venuePolicies   VenuePolicy[]
+  guests          Guest[]
+  incidents       Incident[]
+  distressSignals DistressSignal[]
+  hazards         Hazard[]
+  routePlans      RoutePlan[]
+  dispatchOrders  DispatchOrder[]
+  agentRuns       AgentRun[]
+  proposals       Proposal[]
+  incidentEvents  IncidentEvent[]
+
+  @@map("venues")
+}
+
+model GraphNode {
+  id       String  @id
+  venueId  String  @map("venue_id")
+  code     String
+  name     String
+  floor    Int     @default(1)
+  nodeType String  @map("node_type") // ROOM | CORRIDOR | STAIRS | ELEVATOR | EXIT
+  isExit   Boolean @default(false) @map("is_exit")
+  blocked  Boolean @default(false)
+  x        Float   @default(0.0)
+  y        Float   @default(0.0)
+
+  venue     Venue       @relation(fields: [venueId], references: [id])
+  fromEdges GraphEdge[] @relation("FromNode")
+  toEdges   GraphEdge[] @relation("ToNode")
+
+  @@unique([venueId, code], map: "uq_graph_nodes_venue_code")
+  @@index([venueId], map: "ix_graph_nodes_venue")
+  @@map("graph_nodes")
+}
+
+model GraphEdge {
+  id            String  @id
+  venueId       String  @map("venue_id")
+  fromNodeId    String  @map("from_node_id")
+  toNodeId      String  @map("to_node_id")
+  edgeType      String  @map("edge_type") // DOOR | CORRIDOR | STAIRS | ELEVATOR
+  costMeters    Float   @map("cost_meters")
+  bidirectional Boolean @default(true)
+  blocked       Boolean @default(false)
+
+  venue    Venue     @relation(fields: [venueId], references: [id])
+  fromNode GraphNode @relation("FromNode", fields: [fromNodeId], references: [id])
+  toNode   GraphNode @relation("ToNode", fields: [toNodeId], references: [id])
+
+  @@index([venueId], map: "ix_graph_edges_venue")
+  @@map("graph_edges")
+}
+
+model VenuePolicy {
+  id                String @id
+  venueId           String @map("venue_id")
+  category          String
+  dispatchThreshold Int    @default(4) @map("dispatch_threshold")
+  responderTypes    Json   @default("[]") @map("responder_types")
+  responderContacts Json   @default("{}") @map("responder_contacts")
+  channels          Json   @default("[\"SMS\"]")
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@unique([venueId, category], map: "uq_venue_policies_venue_cat")
+  @@map("venue_policies")
+}
+
+model Guest {
+  id           String   @id
+  venueId      String   @map("venue_id")
+  qrCode       String?  @map("qr_code")
+  name         String
+  roomCode     String   @map("room_code")
+  floor        Int      @default(1)
+  mobilityFlag Boolean  @default(false) @map("mobility_flag")
+  status       String   @default("CHECKED_IN") // CHECKED_IN | NEEDS_HELP | EVACUATING | SAFE | REMOVED
+  checkedInAt  DateTime @default(now()) @map("checked_in_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  venue           Venue            @relation(fields: [venueId], references: [id])
+  distressSignals DistressSignal[]
+  routePlans      RoutePlan[]
+
+  @@unique([venueId, qrCode], map: "uq_guests_venue_qr")
+  @@index([venueId], map: "ix_guests_venue")
+  @@map("guests")
+}
+
+model Incident {
+  id           String    @id
+  venueId      String    @map("venue_id")
+  type         String    // FIRE | MEDICAL | SECURITY | GENERAL
+  status       String    @default("ACTIVE") // ACTIVE | CLOSED
+  severity     Int
+  raisedBy     String    @map("raised_by")
+  routeVersion Int       @default(1) @map("route_version")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  closedAt     DateTime? @map("closed_at") @db.Timestamptz(6)
+
+  venue           Venue            @relation(fields: [venueId], references: [id])
+  distressSignals DistressSignal[]
+  hazards         Hazard[]
+  routePlans      RoutePlan[]
+  dispatchOrders  DispatchOrder[]
+  agentRuns       AgentRun[]
+  proposals       Proposal[]
+  incidentEvents  IncidentEvent[]
+
+  @@index([venueId, status], map: "ix_incidents_venue_status")
+  @@map("incidents")
+}
+
+model DistressSignal {
+  id                  String    @id
+  venueId             String    @map("venue_id")
+  incidentId          String?   @map("incident_id")
+  guestId             String    @map("guest_id")
+  type                String    // SOS | TEXT | VOICE
+  rawText             String?   @map("raw_text") @db.Text
+  audioRef            String?   @map("audio_ref")
+  audioDurationSec    Float?    @map("audio_duration_sec")
+  transcript          String?   @db.Text
+  language            String    @default("EN")
+  triageStatus        String    @default("PENDING") @map("triage_status") // PENDING | ENRICHED | FALLBACK
+  severity            Int
+  provisionalSeverity Int       @map("provisional_severity")
+  category            String
+  provisionalCategory String    @map("provisional_category")
+  idempotencyKey      String    @map("idempotency_key")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  triagedAt           DateTime? @map("triaged_at") @db.Timestamptz(6)
+
+  venue    Venue     @relation(fields: [venueId], references: [id])
+  incident Incident? @relation(fields: [incidentId], references: [id])
+  guest    Guest     @relation(fields: [guestId], references: [id])
+
+  @@unique([venueId, idempotencyKey], map: "uq_signals_venue_idemp")
+  @@index([venueId, triageStatus, createdAt], map: "ix_signals_venue_triage_created")
+  @@map("distress_signals")
+}
+
+model Hazard {
+  id         String    @id
+  venueId    String    @map("venue_id")
+  incidentId String    @map("incident_id")
+  targetType String    @map("target_type") // NODE | EDGE
+  targetId   String    @map("target_id")
+  hazardType String    @map("hazard_type")
+  description String?  @db.Text
+  startsAt   DateTime  @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime? @map("ends_at") @db.Timestamptz(6)
+  clearedAt  DateTime? @map("cleared_at") @db.Timestamptz(6)
+  createdBy  String    @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  venue    Venue    @relation(fields: [venueId], references: [id])
+  incident Incident @relation(fields: [incidentId], references: [id])
+
+  @@index([venueId, incidentId], map: "ix_hazards_venue_incident")
+  @@map("hazards")
+}
+
+model RoutePlan {
+  id         String   @id
+  venueId    String   @map("venue_id")
+  incidentId String   @map("incident_id")
+  guestId    String   @map("guest_id")
+  version    Int
+  pathJson   Json     @map("path_json")
+  totalCost  Float?   @map("total_cost")
+  status     String   // SAFE | NO_SAFE_ROUTE
+  computedAt DateTime @default(now()) @map("computed_at") @db.Timestamptz(6)
+
+  venue    Venue    @relation(fields: [venueId], references: [id])
+  incident Incident @relation(fields: [incidentId], references: [id])
+  guest    Guest    @relation(fields: [guestId], references: [id])
+
+  @@unique([incidentId, guestId, version], map: "uq_route_inc_guest_ver")
+  @@index([venueId, incidentId, guestId], map: "ix_route_venue_inc_guest")
+  @@map("route_plans")
+}
+
+model DispatchOrder {
+  id            String    @id
+  venueId       String    @map("venue_id")
+  incidentId    String    @map("incident_id")
+  responderType String    @map("responder_type")
+  channel       String    @default("SMS")
+  contact       String
+  dispatchKey   String    @unique @map("dispatch_key")
+  status        String    @default("QUEUED") // QUEUED | SENT | ACKED | FAILED
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error") @db.Text
+  ackedBy       String?   @map("acked_by")
+  ackedAt       DateTime? @map("acked_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  venue    Venue    @relation(fields: [venueId], references: [id])
+  incident Incident @relation(fields: [incidentId], references: [id])
+
+  @@index([venueId, incidentId], map: "ix_dispatch_venue_incident")
+  @@map("dispatch_orders")
+}
+
+model AgentRun {
+  id              String    @id
+  venueId         String    @map("venue_id")
+  incidentId      String?   @map("incident_id")
+  graphName       String    @map("graph_name")
+  model           String
+  promptVersion   String    @map("prompt_version")
+  inputsJson      Json      @map("inputs_json")
+  outputsJson     Json?     @map("outputs_json")
+  approvalOutcome String?   @map("approval_outcome")
+  error           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt     DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  venue     Venue      @relation(fields: [venueId], references: [id])
+  incident  Incident?  @relation(fields: [incidentId], references: [id])
+  proposals Proposal[]
+
+  @@index([venueId, incidentId], map: "ix_agent_runs_venue_inc")
+  @@map("agent_runs")
+}
+
+model Proposal {
+  id             String    @id
+  venueId        String    @map("venue_id")
+  incidentId     String    @map("incident_id")
+  agentRunId     String    @map("agent_run_id")
+  proposalType   String    @map("proposal_type") // HAZARD | DISPATCH
+  payloadJson    Json      @map("payload_json")
+  status         String    @default("PENDING") // PENDING | APPROVED | REJECTED | EXPIRED
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  decidedBy      String?   @map("decided_by")
+  decisionReason String?   @map("decision_reason") @db.Text
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  venue    Venue    @relation(fields: [venueId], references: [id])
+  incident Incident @relation(fields: [incidentId], references: [id])
+  agentRun AgentRun @relation(fields: [agentRunId], references: [id])
+
+  @@index([venueId, incidentId, status], map: "ix_proposals_venue_inc_status")
+  @@map("proposals")
+}
+
+model IncidentEvent {
+  id          String   @id
+  venueId     String   @map("venue_id")
+  incidentId  String?  @map("incident_id")
+  seq         BigInt   @default(autoincrement())
+  eventType   String   @map("event_type")
+  actorType   String   @map("actor_type")
+  actorId     String   @map("actor_id")
+  payloadJson Json     @map("payload_json")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  venue    Venue     @relation(fields: [venueId], references: [id])
+  incident Incident? @relation(fields: [incidentId], references: [id])
+
+  @@index([venueId, incidentId, createdAt], map: "ix_events_venue_inc_created")
+  @@map("incident_events")
+}
