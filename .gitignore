@@ -7,3 +7,4 @@ out/
 dist/
 coverage/
 test-suites/reports/*.xml
+next-env.d.ts
