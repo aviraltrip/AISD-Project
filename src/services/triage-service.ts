@@ -9,10 +9,6 @@ import type { Repositories } from "@/ports/repositories";
 
 export const STALE_PENDING_SECONDS = 60;
 
-/**
- * FR-02 (Persist-first distress ingestion) & FR-03 (Triage, fallback & SKIP LOCKED sweeper).
- * ADR-001: Signal is always committed to DB before any AI/STT provider call.
- */
 export class TriageService {
   constructor(
     private readonly repos: Repositories,

@@ -9,9 +9,6 @@ import type { Actor, Incident, IncidentType } from "@/domain/types";
 import { enforceScope } from "@/guards";
 import type { Repositories } from "@/ports/repositories";
 
-/**
- * FR-04 (Incident lifecycle: one ACTIVE incident per venue; raise/escalate/close).
- */
 export class IncidentService {
   constructor(private readonly repos: Repositories) {}
 

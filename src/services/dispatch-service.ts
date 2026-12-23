@@ -16,10 +16,6 @@ import { enforceScope } from "@/guards";
 import type { NotificationProvider } from "@/ports/providers";
 import type { Repositories } from "@/ports/repositories";
 
-/**
- * FR-05 / ADR-002: Policy-driven responder selection, unique dispatch_key ledger,
- * bounded retries (max 3), and responder-scoped acknowledgement.
- */
 export class DispatchService {
   constructor(
     private readonly repos: Repositories,

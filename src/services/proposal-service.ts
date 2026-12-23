@@ -13,10 +13,6 @@ import type { RoutingService } from "./routing-service";
 
 export const APPROVAL_TIMEOUT_SECONDS = 120;
 
-/**
- * FR-09 / ADR-005: Human-in-the-loop proposal validation, timeout enforcement (120s),
- * auto-approve venue policy support, and deterministic commit via domain services.
- */
 export class ProposalService {
   constructor(
     private readonly repos: Repositories,

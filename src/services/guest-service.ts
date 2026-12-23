@@ -15,9 +15,6 @@ export interface CheckInResult {
   token: string;
 }
 
-/**
- * FR-01 (Guest check-in & identity) & FR-08 (Guest status & soft removal).
- */
 export class GuestService {
   constructor(private readonly repos: Repositories) {}
 

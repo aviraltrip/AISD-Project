@@ -12,9 +12,6 @@ import type { Actor, Hazard, HazardTargetType, RoutePlan } from "@/domain/types"
 import { enforceScope } from "@/guards";
 import type { Repositories } from "@/ports/repositories";
 
-/**
- * FR-06 (Hazard management & route versioning) & FR-07 (Pure hazard-aware evacuation routing).
- */
 export class RoutingService {
   constructor(private readonly repos: Repositories) {}
 
