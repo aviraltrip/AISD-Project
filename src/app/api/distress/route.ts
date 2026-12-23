@@ -7,14 +7,21 @@ import { publishVenueEvent } from "@/lib/realtime";
 export async function GET(req: NextRequest) {
   try {
     const venueId = req.nextUrl.searchParams.get("venueId") ?? "";
+    const guestId = req.nextUrl.searchParams.get("guestId");
     const c = getContainer();
     const actor = await resolveAndAuthorize({
       token: extractToken(req),
-      allowedRoles: ["STAFF", "SYSTEM"],
+      allowedRoles: guestId ? ["GUEST", "STAFF", "SYSTEM"] : ["STAFF", "SYSTEM"],
       venueId,
       repos: c.repos,
+      guestId,
     });
-    const signals = await c.triageService.listSignals(actor, venueId);
+    const all = await c.repos.signals.listByVenue(venueId);
+    const signals = actor.role === "GUEST"
+      ? all.filter((s) => s.guestId === (actor.guestId ?? actor.id))
+      : guestId
+        ? all.filter((s) => s.guestId === guestId)
+        : all;
     return NextResponse.json({ signals });
   } catch (err) {
     return mapDomainErrorToResponse(err);

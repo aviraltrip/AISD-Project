@@ -24,6 +24,7 @@ export async function GET() {
   return NextResponse.json({
     status: dbHealthy ? "ok" : "degraded",
     degradedMode,
+    deterministicReady: dbHealthy,
     dbError,
     providers,
     timestamp: new Date().toISOString(),
