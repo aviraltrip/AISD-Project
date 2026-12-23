@@ -61,9 +61,6 @@ export interface BaseFixture {
   responderR1: Actor;
 }
 
-/**
- * TDR Section 4: Base scenario fixture (V-1, V-2, G-101..G-103, E1..E7, INC-1).
- */
 export function createBaseFixture(options?: { withActiveIncident?: boolean; autoApprove?: boolean }): BaseFixture {
   const repos = new InMemoryRepositories();
   const now = new Date();

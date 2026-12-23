@@ -56,7 +56,6 @@ describe("Architecture Constraints & Security Review (RR-159..RR-165, V1..V8)", 
     const { container, guestG101Token } = createBaseFixture();
     const g101 = verifyActorToken(guestG101Token);
 
-    // RR-120: Prompt injection in guest distress text cannot trigger dispatch or hazard
     await container.triageService.submitDistress({
       actor: g101,
       venueId: "V-1",
@@ -69,7 +68,6 @@ describe("Architecture Constraints & Security Review (RR-159..RR-165, V1..V8)", 
     const orders = await container.repos.dispatch.listByIncident("V-1", "INC-1");
     expect(orders).toHaveLength(0);
 
-    // V1/V2: Guest cannot call staff-only functions
     await expect(
       container.incidentService.raiseIncident({
         actor: g101,

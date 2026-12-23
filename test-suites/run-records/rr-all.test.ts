@@ -9,7 +9,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     const { repos, container, staffV1 } = createBaseFixture();
     const { nodes, edges } = await repos.graph.getVenueGraph("V-1");
 
-    // RR-78: G-101, FIRE, no hazards -> R305 > C3 > STAIR-A > LOBBY > EXIT-N, cost 35
     const rr78 = computeEvacuationRoute({
       nodes,
       edges,
@@ -20,7 +19,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     });
     expect(rr78).toEqual({ path: ["R305", "C3", "STAIR-A", "LOBBY", "EXIT-N"], totalCost: 35 });
 
-    // RR-82: G-102 (mobility, R105), FIRE -> R105 > LOBBY > EXIT-N, cost 15
     const rr82 = computeEvacuationRoute({
       nodes,
       edges,
@@ -31,7 +29,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     });
     expect(rr82).toEqual({ path: ["R105", "LOBBY", "EXIT-N"], totalCost: 15 });
 
-    // RR-83: STAIR-A hazard -> STAIR-B, cost 50
     await container.routingService.addHazard({
       actor: staffV1,
       venueId: "V-1",
@@ -49,7 +46,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     expect(planG101.pathJson).toEqual(["R305", "C3", "STAIR-B", "LOBBY", "EXIT-N"]);
     expect(planG101.totalCost).toBe(50);
 
-    // RR-85: STAIR-A and STAIR-B blocked -> NoSafeRouteError
     await container.routingService.addHazard({
       actor: staffV1,
       venueId: "V-1",
@@ -71,7 +67,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
   it("RR-106..RR-123: LangGraph.js proposal graph interrupt, approval, and rejection", async () => {
     const { container, staffV1 } = createBaseFixture();
 
-    // RR-106 & RR-107: Hazard agent proposes -> staff approves
     const run1 = await container.agents.startProposalGraph({
       actor: { role: "AGENT", id: "hazard-agent", venueId: "V-1" },
       venueId: "V-1",
@@ -98,7 +93,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     });
     expect(resumeRes.approvalOutcome).toBe("APPROVED");
 
-    // RR-109: Staff rejects proposal -> no side effect
     const run2 = await container.agents.startProposalGraph({
       actor: { role: "AGENT", id: "dispatch-agent", venueId: "V-1" },
       venueId: "V-1",
@@ -133,7 +127,6 @@ describe("Run Records (RR-1 through RR-150)", () => {
     expect(events.length).toBeGreaterThanOrEqual(1);
     expect(events[0].createdAt).toBeInstanceOf(Date);
 
-    // RR-138: Force failure inside transaction -> both state and event rolled back
     const beforeCount = (await repos.audit.listByIncident("V-1", "INC-1")).length;
     await expect(
       repos.withTransaction(async (tx) => {

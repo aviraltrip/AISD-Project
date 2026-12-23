@@ -24,10 +24,8 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
     expect(validateSignalInput({ type: "TEXT", rawText: "a".repeat(999) }).rawText?.length).toBe(999);
     expect(validateSignalInput({ type: "TEXT", rawText: "a".repeat(1000) }).rawText?.length).toBe(1000);
     expect(() => validateSignalInput({ type: "TEXT", rawText: "a".repeat(1001) })).toThrow(InvalidSignalError);
-    // BV-7: 1000 Devanagari characters (code points)
     expect(validateSignalInput({ type: "TEXT", rawText: "क".repeat(1000) }).rawText).toHaveLength(1000);
 
-    // BV-8..11: VOICE duration boundaries
     expect(() =>
       validateSignalInput({ type: "VOICE", audioRef: "s3://a.wav", audioDurationSec: 0 }),
     ).toThrow(InvalidSignalError);
@@ -62,14 +60,12 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
       idempotencyKey: "BV-SWEEP",
     });
 
-    // BV-26: 59s -> not claimed
     expect(
       await container.triageService.sweepStalePending(
         new Date(sig.signal.createdAt.getTime() + 59_000),
         60,
       ),
     ).toBe(0);
-    // BV-27: 60s -> claimed
     expect(
       await container.triageService.sweepStalePending(
         new Date(sig.signal.createdAt.getTime() + 60_000),
@@ -88,7 +84,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
       container.incidentService.raiseIncident({ actor: staffV1, venueId: "V-1", type: "FIRE", severity: 6 }),
     ).rejects.toThrow(ValidationError);
 
-    // BV-37: severity 3 < threshold 4 -> 0 automatic dispatch orders
     const inc3 = await container.incidentService.raiseIncident({
       actor: staffV1,
       venueId: "V-1",
@@ -103,7 +98,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
       }),
     ).toEqual([]);
 
-    // BV-42: fail on attempts 1, 2, 3 -> DispatchDeliveryError
     await container.incidentService.escalateIncident({
       actor: staffV1,
       venueId: "V-1",
@@ -123,7 +117,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
   it("BV-46..BV-65: Hazard active period [startsAt, endsAt), edge cost 0/-1, and 5,000-node p95 <= 500ms", async () => {
     const { container, staffV1, repos } = createBaseFixture();
 
-    // BV-50 & BV-51
     const t0 = new Date("2026-12-22T10:00:00Z");
     await expect(
       container.routingService.addHazard({
@@ -138,7 +131,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
       }),
     ).rejects.toThrow(InvalidHazardError);
 
-    // BV-54 & BV-55: edge cost 0 valid, -1 invalid
     const { nodes, edges } = await repos.graph.getVenueGraph("V-1");
     expect(() =>
       computeEvacuationRoute({
@@ -151,7 +143,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
       }),
     ).toThrow(ValidationError);
 
-    // BV-57: origin is exit -> cost 0
     const atExit = computeEvacuationRoute({
       nodes,
       edges,
@@ -162,7 +153,6 @@ describe("Boundary Value Analysis (BV-1 through BV-97)", () => {
     });
     expect(atExit).toEqual({ path: ["EXIT-N"], totalCost: 0 });
 
-    // BV-64 / RR-95: 5,000-node graph under 500ms
     const bigNodes: GraphNode[] = Array.from({ length: 5000 }, (_, i) => ({
       id: `BN-${i}`,
       venueId: "V-BIG",
