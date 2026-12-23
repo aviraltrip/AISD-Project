@@ -48,7 +48,7 @@ export function Navbar() {
 
           <div className="hidden items-center gap-1.5 border-l border-zinc-800 pl-4 font-mono text-[11px] text-zinc-400 sm:flex">
             <Activity className={`h-3.5 w-3.5 ${dbOk ? "text-emerald-400" : dbOk === false ? "text-rose-400" : "text-zinc-500"}`} />
-            <span>{dbOk ? "DB ONLINE · DETERMINISTIC MODE" : dbOk === false ? "DB DEGRADED" : "CHECKING..."}</span>
+            <span>{dbOk ? "SYSTEM READY" : dbOk === false ? "SYSTEM DEGRADED" : "CHECKING..."}</span>
           </div>
         </div>
 
