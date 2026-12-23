@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  DeterministicNotificationProvider,
+  DeterministicTranscriptionProvider,
+  DeterministicTriageProvider,
+} from "@/adapters/providers";
+import { buildContainer } from "@/container";
 import { ScopeViolationError } from "@/domain/errors";
 import { verifyActorToken } from "@/guards";
 import { createBaseFixture } from "@test-suites/conftest";
@@ -72,5 +78,36 @@ describe("Architecture Constraints & Security Review (RR-159..RR-165, V1..V8)", 
         severity: 5,
       }),
     ).rejects.toThrow(ScopeViolationError);
+  });
+
+  it("Zero-API-Key Deterministic Mode: full triage, voice STT, and dispatch work without external keys", async () => {
+    const base = createBaseFixture();
+    const detContainer = buildContainer({
+      repos: base.repos,
+      triageProvider: new DeterministicTriageProvider(),
+      transcriptionProvider: new DeterministicTranscriptionProvider(),
+      notificationProvider: new DeterministicNotificationProvider(),
+    });
+    const g101 = verifyActorToken(base.guestG101Token);
+
+    const voice = await detContainer.triageService.submitDistress({
+      actor: g101,
+      venueId: "V-1",
+      guestId: "G-101",
+      type: "VOICE",
+      audioRef: "local://smoke-voice.wav",
+      audioDurationSec: 15,
+      idempotencyKey: "DET-ZERO-KEY-1",
+    });
+    const enriched = await detContainer.triageService.enrichSignal("V-1", voice.signal.id);
+    expect(enriched.signal.triageStatus).toBe("ENRICHED");
+    expect(enriched.signal.category).toBe("FIRE");
+
+    const orders = await detContainer.dispatchService.dispatchForIncident({
+      actor: base.staffV1,
+      venueId: "V-1",
+      incidentId: "INC-1",
+    });
+    expect(orders[0].status).toBe("SENT");
   });
 });
