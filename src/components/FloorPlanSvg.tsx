@@ -35,13 +35,13 @@ export function FloorPlanSvg({
     <div className="space-y-2">
       <svg
         viewBox="0 0 720 340"
-        className="w-full rounded-lg border border-zinc-800 bg-[#070a10]"
+        className="w-full rounded-lg border border-slate-200 bg-slate-50"
         role="img"
         aria-label="Venue Evacuation Floor Plan"
       >
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#182030" strokeWidth="0.6" />
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" strokeWidth="0.7" />
           </pattern>
         </defs>
         <rect width="720" height="340" fill="url(#grid)" />
@@ -61,16 +61,16 @@ export function FloorPlanSvg({
                 y1={from.y}
                 x2={to.x}
                 y2={to.y}
-                stroke={isHazard ? "#e11d48" : onRoute ? "#10b981" : "#334155"}
+                stroke={isHazard ? "#e11d48" : onRoute ? "#059669" : "#94a3b8"}
                 strokeWidth={onRoute ? 3.5 : isHazard ? 2.5 : 1.5}
                 strokeDasharray={isHazard ? "5 4" : e.edgeType === "ELEVATOR" ? "3 3" : undefined}
               />
-              <rect x={mx - 12} y={my - 8} width={24} height={15} rx={3} fill="#090c12" stroke="#1e293b" strokeWidth={0.7} />
+              <rect x={mx - 13} y={my - 8} width={26} height={15} rx={3} fill="#ffffff" stroke="#cbd5e1" strokeWidth={0.8} />
               <text
                 x={mx}
                 y={my + 3}
                 textAnchor="middle"
-                fill={onRoute ? "#6ee7b7" : "#64748b"}
+                fill={onRoute ? "#047857" : "#475569"}
                 fontSize={9}
                 fontFamily="monospace"
               >
@@ -85,23 +85,24 @@ export function FloorPlanSvg({
           const onRoute = routeSet.has(n.code);
           const isOrigin = originCode === n.code;
           const fill = isHazard
-            ? "#4c0519"
+            ? "#ffe4e6"
             : n.isExit
-              ? "#064e3b"
+              ? "#d1fae5"
               : isOrigin
-                ? "#0c4a6e"
+                ? "#e0f2fe"
                 : onRoute
-                  ? "#065f46"
-                  : "#111827";
+                  ? "#ecfdf5"
+                  : "#ffffff";
           const stroke = isHazard
-            ? "#f43f5e"
+            ? "#e11d48"
             : n.isExit
-              ? "#34d399"
+              ? "#059669"
               : isOrigin
-                ? "#38bdf8"
+                ? "#0284c7"
                 : onRoute
                   ? "#10b981"
-                  : "#475569";
+                  : "#64748b";
+          const textFill = isHazard ? "#9f1239" : n.isExit ? "#065f46" : isOrigin ? "#0369a1" : "#1e293b";
 
           return (
             <g
@@ -111,10 +112,10 @@ export function FloorPlanSvg({
               className={onSelectNode ? "cursor-pointer" : undefined}
             >
               <circle r={17} fill={fill} stroke={stroke} strokeWidth={onRoute || isHazard ? 2.2 : 1.4} />
-              <text y={3} textAnchor="middle" fill="#e2e8f0" fontSize={9} fontFamily="monospace" fontWeight={600}>
+              <text y={3} textAnchor="middle" fill={textFill} fontSize={9} fontFamily="monospace" fontWeight={600}>
                 {n.nodeType === "EXIT" ? "EXIT" : n.nodeType === "STAIRS" ? "STR" : n.nodeType === "ELEVATOR" ? "ELV" : `F${n.floor}`}
               </text>
-              <text y={30} textAnchor="middle" fill="#cbd5e1" fontSize={10} fontFamily="monospace" fontWeight={600}>
+              <text y={30} textAnchor="middle" fill="#334155" fontSize={10} fontFamily="monospace" fontWeight={600}>
                 {n.code}
               </text>
             </g>
@@ -122,18 +123,18 @@ export function FloorPlanSvg({
         })}
       </svg>
 
-      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-zinc-400">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-500">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-emerald-400 bg-emerald-950" /> Exit / Safe Path
+          <span className="h-2.5 w-2.5 rounded-full border border-emerald-600 bg-emerald-100" /> Exit / Safe Path
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-sky-400 bg-sky-950" /> Guest Origin
+          <span className="h-2.5 w-2.5 rounded-full border border-sky-600 bg-sky-100" /> Guest Origin
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-rose-500 bg-rose-950" /> Active Hazard
+          <span className="h-2.5 w-2.5 rounded-full border border-rose-600 bg-rose-100" /> Active Hazard
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-4 border-t border-dashed border-zinc-500" /> Elevator (Blocked in FIRE)
+          <span className="inline-block w-4 border-t border-dashed border-slate-400" /> Elevator (Blocked in FIRE)
         </span>
       </div>
     </div>

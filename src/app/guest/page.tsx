@@ -121,14 +121,14 @@ export default function GuestPortalPage() {
 
   if (!token || !guestId) {
     return (
-      <div className="mx-auto max-w-lg rounded-lg border border-zinc-800 bg-[#0d121b] p-6 text-center space-y-3">
-        <h1 className="text-lg font-semibold text-white">No Active Guest Session</h1>
-        <p className="text-xs text-zinc-400">
+      <div className="mx-auto max-w-lg rounded-lg border border-slate-200 bg-white p-6 text-center shadow-xs space-y-3">
+        <h1 className="text-lg font-semibold text-slate-900">No Active Guest Session</h1>
+        <p className="text-xs text-slate-600">
           Check in at the Kiosk first to receive a venue-bound guest pass and HMAC token.
         </p>
         <Link
           href="/kiosk"
-          className="inline-flex items-center rounded-md bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-500"
+          className="inline-flex items-center rounded-md bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700"
         >
           Go to Check-in Kiosk
         </Link>
@@ -138,17 +138,16 @@ export default function GuestPortalPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-[#0d121b] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-xs">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
             <span>GUEST PORTAL</span>
             <span>·</span>
             <span>{venueId}</span>
             <span>·</span>
             <span>{guestId}</span>
           </div>
-          <h1 className="mt-0.5 text-lg font-semibold text-white">Emergency Distress &amp; Live Evacuation Route</h1>
+          <h1 className="mt-0.5 text-lg font-semibold text-slate-900">Emergency Distress &amp; Live Evacuation Route</h1>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge
@@ -157,7 +156,7 @@ export default function GuestPortalPage() {
           />
           <button
             onClick={() => void refreshState(venueId, guestId, token)}
-            className="inline-flex items-center gap-1.5 rounded border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 hover:bg-slate-100"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
@@ -165,32 +164,31 @@ export default function GuestPortalPage() {
       </div>
 
       {banner && (
-        <div className="rounded-md border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 font-mono text-xs text-sky-300">
+        <div className="rounded-md border border-sky-200 bg-sky-50 px-4 py-2.5 font-mono text-xs text-sky-800">
           {banner}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Distress Intake Column */}
         <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-lg border border-zinc-800 bg-[#0d121b] p-5 space-y-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <button
               onClick={() => void submitSignal("SOS")}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-rose-600 py-3 text-sm font-semibold text-white transition hover:bg-rose-500"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-rose-600 py-3 text-sm font-semibold text-white transition hover:bg-rose-700"
             >
               <AlertTriangle className="h-4 w-4" /> ONE-TAP SOS EMERGENCY
             </button>
 
-            <div className="border-t border-zinc-800 pt-4 space-y-2.5">
+            <div className="border-t border-slate-200 pt-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase text-zinc-400">Multilingual Text Distress</span>
+                <span className="font-mono text-[11px] uppercase text-slate-500">Multilingual Text Distress</span>
                 <div className="flex gap-1">
                   {PRESETS.map((p) => (
                     <button
                       key={p.lang}
                       type="button"
                       onClick={() => setText(p.text)}
-                      className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] text-zinc-300 hover:bg-zinc-800"
+                      className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-700 hover:bg-slate-100"
                     >
                       {p.lang}
                     </button>
@@ -201,19 +199,19 @@ export default function GuestPortalPage() {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={2}
-                className="w-full rounded-md border border-zinc-700 bg-[#090c12] p-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
               />
               <button
                 onClick={() => void submitSignal("TEXT")}
-                className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
+                className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100"
               >
                 <Send className="h-3.5 w-3.5" /> Submit Text Signal
               </button>
             </div>
 
-            <div className="border-t border-zinc-800 pt-4 space-y-2.5">
-              <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
-                <span>VOICE DISTRESS (DETERMINISTIC STT)</span>
+            <div className="border-t border-slate-200 pt-4 space-y-2.5">
+              <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
+                <span>VOICE DISTRESS</span>
                 <span>{voiceDuration}s / 60s</span>
               </div>
               <input
@@ -222,61 +220,59 @@ export default function GuestPortalPage() {
                 max={60}
                 value={voiceDuration}
                 onChange={(e) => setVoiceDuration(Number(e.target.value))}
-                className="w-full accent-sky-500"
+                className="w-full accent-sky-600"
               />
               <button
                 onClick={() => void submitSignal("VOICE")}
-                className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-xs font-medium text-sky-200 hover:bg-sky-500/25"
+                className="inline-flex items-center gap-1.5 rounded-md border border-sky-300 bg-sky-50 px-3.5 py-2 text-xs font-medium text-sky-900 hover:bg-sky-100"
               >
                 <Mic className="h-3.5 w-3.5" /> Submit Voice Distress ({voiceDuration}s)
               </button>
             </div>
           </div>
 
-          {/* Nearby Helplines */}
-          <div className="rounded-lg border border-zinc-800 bg-[#0d121b] p-5">
-            <h2 className="mb-3 flex items-center gap-2 font-mono text-xs uppercase text-zinc-300">
-              <PhoneCall className="h-3.5 w-3.5 text-emerald-400" /> Emergency Helplines
+          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="mb-3 flex items-center gap-2 font-mono text-xs uppercase text-slate-700">
+              <PhoneCall className="h-3.5 w-3.5 text-emerald-600" /> Emergency Helplines
             </h2>
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-slate-200">
               {helplines.map((h, i) => (
                 <div key={i} className="flex items-center justify-between py-2 text-xs">
-                  <span className="text-zinc-200">{h.name}</span>
-                  <span className="font-mono text-emerald-400">{h.phone}</span>
+                  <span className="text-slate-700">{h.name}</span>
+                  <span className="font-mono font-medium text-emerald-700">{h.phone}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Route & Signal History Column */}
         <div className="space-y-4 lg:col-span-7">
-          <div className="rounded-lg border border-zinc-800 bg-[#0d121b] p-5 space-y-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Navigation className="h-4 w-4 text-emerald-400" /> Live Evacuation Route
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <Navigation className="h-4 w-4 text-emerald-600" /> Live Evacuation Route
               </h2>
               {routePlan && (
-                <span className="font-mono text-xs text-emerald-300">
+                <span className="font-mono text-xs font-medium text-emerald-700">
                   v{routePlan.version} · {routePlan.totalCost}m total
                 </span>
               )}
             </div>
 
             {routeError && (
-              <div className="rounded-md border border-rose-500/50 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
                 <strong className="font-mono">NO_SAFE_ROUTE:</strong> {routeError}
               </div>
             )}
 
             {routePlan && (
-              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 font-mono text-xs text-emerald-200">
+              <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 font-mono text-xs font-medium text-emerald-800">
                 {routePlan.pathJson.join("  →  ")}
               </div>
             )}
 
             {!activeIncident && (
-              <div className="rounded-md border border-zinc-800 bg-[#090c12] px-3.5 py-2.5 text-xs text-zinc-400">
+              <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
                 No active incident in {venueId}. Route computation activates automatically when Staff raises an alarm.
               </div>
             )}
@@ -292,15 +288,14 @@ export default function GuestPortalPage() {
             )}
           </div>
 
-          {/* Guest Distress Signals Table */}
-          <div className="rounded-lg border border-zinc-800 bg-[#0d121b] p-5">
-            <h2 className="mb-3 text-sm font-semibold text-white">Your Submitted Distress Signals</h2>
+          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Your Submitted Distress Signals</h2>
             {signals.length === 0 ? (
-              <p className="text-xs text-zinc-500">No signals submitted yet.</p>
+              <p className="text-xs text-slate-500">No signals submitted yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-800 font-mono text-[10px] uppercase text-zinc-500">
+                  <thead className="border-b border-slate-200 font-mono text-[10px] uppercase text-slate-500">
                     <tr>
                       <th className="py-2 pr-3">ID</th>
                       <th className="py-2 pr-3">Type</th>
@@ -309,18 +304,18 @@ export default function GuestPortalPage() {
                       <th className="py-2">Payload / Transcript</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/70">
+                  <tbody className="divide-y divide-slate-100">
                     {signals.map((s) => (
                       <tr key={s.id}>
-                        <td className="py-2 pr-3 font-mono text-zinc-300">{s.id}</td>
-                        <td className="py-2 pr-3 font-mono text-zinc-300">{s.type}</td>
+                        <td className="py-2 pr-3 font-mono text-slate-700">{s.id}</td>
+                        <td className="py-2 pr-3 font-mono text-slate-700">{s.type}</td>
                         <td className="py-2 pr-3">
                           <StatusBadge label={s.triageStatus} />
                         </td>
-                        <td className="py-2 pr-3 font-mono text-zinc-200">
+                        <td className="py-2 pr-3 font-mono text-slate-900">
                           {s.category} · S{s.severity}
                         </td>
-                        <td className="py-2 text-zinc-400">{s.transcript ?? s.rawText ?? "—"}</td>
+                        <td className="py-2 text-slate-600">{s.transcript ?? s.rawText ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>

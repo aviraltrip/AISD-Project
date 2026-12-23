@@ -66,25 +66,23 @@ export default function KioskPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="font-mono text-[11px] text-zinc-500">FR-01 · GUEST CHECK-IN &amp; IDENTITY</span>
-          <h1 className="text-xl font-semibold text-white">Guest Check-in Kiosk</h1>
-        </div>
+      <div>
+        <span className="font-mono text-[11px] text-slate-500">FR-01 · GUEST CHECK-IN &amp; IDENTITY</span>
+        <h1 className="text-xl font-semibold text-slate-900">Guest Check-in Kiosk</h1>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleCheckIn}
-          className="space-y-4 rounded-lg border border-zinc-800 bg-[#0d121b] p-5 lg:col-span-7"
+          className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block font-mono text-[11px] uppercase text-zinc-400">Venue</label>
+              <label className="block font-mono text-[11px] uppercase text-slate-500">Venue</label>
               <select
                 value={venueId}
                 onChange={(e) => setVenueId(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-zinc-700 bg-[#090c12] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
               >
                 {venues.length > 0 ? (
                   venues.map((v) => (
@@ -99,11 +97,11 @@ export default function KioskPage() {
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-zinc-400">Room Assignment</label>
+              <label className="block font-mono text-[11px] uppercase text-slate-500">Room Assignment</label>
               <select
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-zinc-700 bg-[#090c12] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
               >
                 {rooms.length > 0 ? (
                   rooms.map((r) => (
@@ -119,47 +117,47 @@ export default function KioskPage() {
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400">Guest Full Name</label>
+            <label className="block font-mono text-[11px] uppercase text-slate-500">Guest Full Name</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-md border border-zinc-700 bg-[#090c12] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400">
+            <label className="block font-mono text-[11px] uppercase text-slate-500">
               QR Code Reference (optional — idempotent re-scan)
             </label>
             <div className="relative mt-1.5">
-              <QrCode className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+              <QrCode className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 value={qrCode}
                 onChange={(e) => setQrCode(e.target.value)}
                 placeholder="e.g. QR-101"
-                className="w-full rounded-md border border-zinc-700 bg-[#090c12] py-2 pl-9 pr-3 text-sm text-white focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
               />
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-zinc-800 bg-[#090c12] p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3">
             <input
               type="checkbox"
               checked={mobilityFlag}
               onChange={(e) => setMobilityFlag(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-rose-500"
+              className="mt-0.5 h-4 w-4 accent-rose-600"
             />
             <div>
-              <div className="text-sm font-medium text-white">Accessibility / Step-Free Routing Required</div>
-              <div className="text-xs text-zinc-400">
+              <div className="text-sm font-medium text-slate-900">Accessibility / Step-Free Routing Required</div>
+              <div className="text-xs text-slate-500">
                 Excludes stairwells (`STAIRS`) from Dijkstra evacuation routes for this guest.
               </div>
             </div>
           </label>
 
           {error && (
-            <div className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {error}
             </div>
           )}
@@ -167,62 +165,61 @@ export default function KioskPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700 disabled:opacity-50"
           >
             <UserCheck className="h-4 w-4" />
             {loading ? "Issuing Pass..." : "Check In & Issue Scoped Token"}
           </button>
         </form>
 
-        {/* Issued Digital Pass */}
-        <div className="rounded-lg border border-zinc-800 bg-[#0d121b] p-5 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-            <span className="font-mono text-xs font-medium text-zinc-300">DIGITAL SAFETY PASS</span>
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <span className="font-mono text-xs font-medium text-slate-700">DIGITAL SAFETY PASS</span>
             <StatusBadge label={pass ? pass.guest.status : "AWAITING CHECK-IN"} tone={pass ? "success" : "neutral"} />
           </div>
 
           {pass ? (
             <div className="mt-4 space-y-4">
               <dl className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded border border-zinc-800 bg-[#090c12] p-2.5">
-                  <dt className="font-mono text-[10px] text-zinc-500">GUEST ID</dt>
-                  <dd className="mt-1 font-mono text-white">{pass.guest.id}</dd>
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="font-mono text-[10px] text-slate-500">GUEST ID</dt>
+                  <dd className="mt-1 font-mono font-medium text-slate-900">{pass.guest.id}</dd>
                 </div>
-                <div className="rounded border border-zinc-800 bg-[#090c12] p-2.5">
-                  <dt className="font-mono text-[10px] text-zinc-500">VENUE / ROOM</dt>
-                  <dd className="mt-1 font-mono text-white">
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="font-mono text-[10px] text-slate-500">VENUE / ROOM</dt>
+                  <dd className="mt-1 font-mono font-medium text-slate-900">
                     {pass.guest.venueId} · {pass.guest.roomCode} (F{pass.guest.floor})
                   </dd>
                 </div>
-                <div className="rounded border border-zinc-800 bg-[#090c12] p-2.5">
-                  <dt className="font-mono text-[10px] text-zinc-500">NAME</dt>
-                  <dd className="mt-1 text-white">{pass.guest.name}</dd>
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="font-mono text-[10px] text-slate-500">NAME</dt>
+                  <dd className="mt-1 font-medium text-slate-900">{pass.guest.name}</dd>
                 </div>
-                <div className="rounded border border-zinc-800 bg-[#090c12] p-2.5">
-                  <dt className="font-mono text-[10px] text-zinc-500">MOBILITY FLAG</dt>
-                  <dd className="mt-1 font-mono text-white">
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <dt className="font-mono text-[10px] text-slate-500">MOBILITY FLAG</dt>
+                  <dd className="mt-1 font-mono font-medium text-slate-900">
                     {pass.guest.mobilityFlag ? "TRUE (STEP-FREE)" : "FALSE"}
                   </dd>
                 </div>
               </dl>
 
-              <div className="rounded border border-zinc-800 bg-[#090c12] p-2.5">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] text-zinc-500">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
                   <KeyRound className="h-3 w-3" /> SCOPED HMAC TOKEN (SAVED TO SESSION)
                 </div>
-                <div className="mt-1 truncate font-mono text-[11px] text-emerald-400">{pass.token}</div>
+                <div className="mt-1 truncate font-mono text-[11px] text-emerald-700">{pass.token}</div>
               </div>
 
               <Link
                 href="/guest"
-                className="flex w-full items-center justify-center gap-2 rounded-md border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-700"
+                className="flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
               >
                 <span>Open Guest Portal</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           ) : (
-            <div className="mt-10 text-center text-xs text-zinc-500">
+            <div className="mt-10 text-center text-xs text-slate-500">
               Submit the check-in form to generate a venue-bound guest pass and HMAC token.
             </div>
           )}

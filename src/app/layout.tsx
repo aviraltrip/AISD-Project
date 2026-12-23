@@ -18,13 +18,13 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "ResQRoute — Emergency Operations & Evacuation Routing",
   description:
-    "Deterministic hazard-aware evacuation routing, persist-first distress triage, and human-approved dispatch.",
+    "Hazard-aware evacuation routing, persist-first distress triage, and human-approved dispatch.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#090c12] text-zinc-100 antialiased selection:bg-rose-500/30 selection:text-rose-100">
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-rose-100 selection:text-rose-900">
         <Navbar />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </body>
