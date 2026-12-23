@@ -11,10 +11,6 @@ import type {
 
 export const PROVIDER_TIMEOUT_MS = 20_000;
 
-/**
- * Deterministic zero-API-key adapters so the full application works out-of-the-box
- * without external OpenRouter / AssemblyAI / Twilio credentials.
- */
 export class DeterministicTriageProvider implements TriageProvider {
   async triage(input: { text: string; languageHint?: string }): Promise<TriageOutput> {
     return classifyByRules("TEXT", input.text);
@@ -41,7 +37,6 @@ export class DeterministicNotificationProvider implements NotificationProvider {
     message: string;
     dispatchKey: string;
   }): Promise<void> {
-    // Deterministic local delivery simulation (marks order SENT without external Twilio)
     return;
   }
 }

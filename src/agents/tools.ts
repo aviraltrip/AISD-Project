@@ -10,11 +10,6 @@ export const ALLOWED_AGENT_TOOLS = new Set([
   "propose_dispatch",
 ]);
 
-/**
- * FR-09 / ADR-005 / RR-119:
- * Agent tools are strictly read-only or propose-only.
- * Zero direct repository writes, zero Twilio calls, zero guest status mutations.
- */
 export class AgentToolkit {
   constructor(
     private readonly repos: Repositories,

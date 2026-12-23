@@ -25,9 +25,6 @@ export function extractToken(req: NextRequest): string | null {
   return custom ? custom.trim() : null;
 }
 
-/**
- * FR-12 / AFM-4: Map typed domain errors to HTTP outcomes strictly in the transport layer.
- */
 export function mapDomainErrorToResponse(err: unknown): NextResponse {
   if (err instanceof ScopeViolationError) {
     return NextResponse.json({ error: err.message, code: err.code }, { status: 403 });

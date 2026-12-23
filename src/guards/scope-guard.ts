@@ -4,10 +4,6 @@ import type { Actor, ActorRole } from "@/domain/types";
 import type { Repositories } from "@/ports/repositories";
 import { verifyActorToken } from "./token-auth";
 
-/**
- * FR-10 / ADR-004: Enforce role, venue, guest-session, and responder-incident boundaries
- * before any service call executes.
- */
 export async function enforceScope(params: {
   actor: Actor;
   allowedRoles: readonly ActorRole[];

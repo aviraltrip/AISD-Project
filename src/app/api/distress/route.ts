@@ -61,7 +61,6 @@ export async function POST(req: NextRequest) {
 
     if (created) {
       publishVenueEvent(body.venueId, "signal_persisted", { signalId: signal.id });
-      // Enrich after persist-first commit; if provider fails, signal remains safely stored
       void c.triageService.enrichSignal(body.venueId, signal.id).then((res) => {
         publishVenueEvent(body.venueId, "signal_triaged", {
           signalId: res.signal.id,

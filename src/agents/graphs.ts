@@ -29,11 +29,6 @@ const ProposalState = Annotation.Root({
   decisionApproved: Annotation<boolean | null>,
 });
 
-/**
- * FR-03 / FR-09 / ADR-005:
- * LangGraph.js agent orchestration inside Next.js with PostgreSQL checkpointing
- * and human-in-the-loop approval interrupts.
- */
 export class ResQRouteAgents {
   readonly checkpointer: BaseCheckpointSaver;
 

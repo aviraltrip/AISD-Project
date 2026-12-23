@@ -16,9 +16,6 @@ function sign(encoded: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(encoded, "utf8").digest("base64url");
 }
 
-/**
- * FR-01 / FR-10 / ADR-004: Issue HMAC-SHA256 venue/incident-scoped actor token.
- */
 export function issueActorToken(params: {
   role: ActorRole;
   actorId: string;

@@ -265,7 +265,6 @@ export class PrismaRepositories implements Repositories {
       return mapSignal(r);
     },
     claimStalePending: async (olderThan: Date, limit = 25): Promise<DistressSignal[]> => {
-      // ADR-001: FOR UPDATE SKIP LOCKED ensures concurrent sweepers never double-process rows
       const rows = await this.db.$queryRawUnsafe<
         Array<{
           id: string;
