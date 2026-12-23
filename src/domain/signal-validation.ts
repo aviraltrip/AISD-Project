@@ -11,10 +11,6 @@ export interface ValidatedSignalInput {
   audioDurationSec: number | null;
 }
 
-/**
- * FR-02: Validate distress signal payload before persist-first write.
- * Counts Unicode code points (not UTF-16 code units) for multilingual text (BV-7).
- */
 export function validateSignalInput(input: {
   type: string;
   rawText?: string | null;

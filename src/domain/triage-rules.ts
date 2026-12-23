@@ -26,9 +26,6 @@ const SECURITY_KEYWORDS = [
   "ದಾಳಿ", "ಆಯುಧ", "ಪೊಲೀಸ್", "ಕಳ್ಳ",
 ];
 
-/**
- * FR-03: Detect EN / HI (Devanagari) / KN (Kannada) script.
- */
 export function detectLanguage(text: string | null | undefined): string {
   if (!text) return "EN";
   for (const ch of text) {
@@ -39,9 +36,6 @@ export function detectLanguage(text: string | null | undefined): string {
   return "EN";
 }
 
-/**
- * FR-03: Deterministic rule-based triage & fallback (always returns severity 1..5).
- */
 export function classifyByRules(signalType: SignalType, text: string | null | undefined): TriageResult {
   const language = detectLanguage(text);
   if (signalType === "SOS") {
@@ -67,10 +61,6 @@ export function classifyByRules(signalType: SignalType, text: string | null | un
   return { severity: 3, category: "GENERAL", language };
 }
 
-/**
- * FR-03 / BV-16..22: Strictly validate provider output (integer 1..5, valid category).
- * Returns null if malformed so caller falls back to classifyByRules.
- */
 export function validateProviderTriageOutput(raw: unknown): TriageResult | null {
   if (!raw || typeof raw !== "object") return null;
   const obj = raw as Record<string, unknown>;

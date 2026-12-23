@@ -1,9 +1,6 @@
 import { InvalidHazardError } from "./errors";
 import type { Hazard } from "./types";
 
-/**
- * FR-06 / BV-46..51: Validate hazard active period [startsAt, endsAt).
- */
 export function validateHazardPeriod(startsAt: Date, endsAt: Date | null): void {
   if (Number.isNaN(startsAt.getTime())) {
     throw new InvalidHazardError("Hazard startsAt must be a valid timestamp");
@@ -18,9 +15,6 @@ export function validateHazardPeriod(startsAt: Date, endsAt: Date | null): void 
   }
 }
 
-/**
- * FR-06 / BV-46..49: Active period is [startsAt, endsAt) when not cleared.
- */
 export function isHazardActiveAt(hazard: Hazard, at: Date): boolean {
   if (hazard.clearedAt !== null) return false;
   const t = at.getTime();

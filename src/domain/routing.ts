@@ -62,10 +62,6 @@ class MinHeap {
   }
 }
 
-/**
- * FR-07 / ADR-003: Pure hazard-aware, accessibility-constrained Dijkstra evacuation router.
- * Zero I/O, zero Prisma/Next/LangGraph imports.
- */
 export function computeEvacuationRoute(params: {
   nodes: GraphNode[];
   edges: GraphEdge[];
@@ -115,7 +111,7 @@ export function computeEvacuationRoute(params: {
   }
 
   const isNodePassable = (node: GraphNode): boolean => {
-    if (node.id === originNode.id) return true; // RR-87: always allow leaving origin room
+    if (node.id === originNode.id) return true;
     if (node.blocked || hazardNodes.has(node.id)) return false;
     if (mobilityFlag && node.nodeType === "STAIRS") return false;
     if (incidentType === "FIRE" && node.nodeType === "ELEVATOR") return false;

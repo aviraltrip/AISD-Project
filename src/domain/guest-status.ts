@@ -9,10 +9,6 @@ const ALLOWED_TRANSITIONS: Record<GuestStatus, ReadonlySet<GuestStatus>> = {
   REMOVED: new Set(["REMOVED"]),
 };
 
-/**
- * FR-08: Deterministic guest status state machine.
- * REMOVED is terminal; valid transitions include CHECKED_IN -> SAFE if policy allows.
- */
 export function validateGuestTransition(
   current: GuestStatus,
   next: GuestStatus,

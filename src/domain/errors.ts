@@ -1,7 +1,3 @@
-/**
- * FR-12 / ADR-003: Canonical typed domain errors.
- * Services throw these typed errors; only the Transport layer maps them to HTTP codes.
- */
 export class DomainError extends Error {
   readonly code: string;
 

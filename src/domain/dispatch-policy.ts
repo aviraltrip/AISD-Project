@@ -4,9 +4,6 @@ import type { DispatchStatus, VenuePolicy } from "./types";
 export const MAX_DISPATCH_ATTEMPTS = 3;
 export const DEFAULT_DISPATCH_THRESHOLD = 4;
 
-/**
- * FR-05 / ADR-002: Deterministic unique dispatch key per incident + responder + channel.
- */
 export function buildDispatchKey(
   incidentId: string,
   responderType: string,
