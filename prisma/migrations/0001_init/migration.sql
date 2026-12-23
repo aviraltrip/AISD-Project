@@ -1,5 +1,3 @@
--- ResQRoute v2.0 Initial PostgreSQL Migration (13-Table ER Schema + Constraints + Triggers)
-
 CREATE TABLE IF NOT EXISTS "venues" (
   "id" TEXT NOT NULL PRIMARY KEY,
   "name" TEXT NOT NULL,
