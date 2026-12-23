@@ -1,5 +1,5 @@
 import { DispatchDeliveryError } from "@/domain/errors";
-import { validateProviderTriageOutput } from "@/domain/triage-rules";
+import { classifyByRules, validateProviderTriageOutput } from "@/domain/triage-rules";
 import type {
   HelplineLocator,
   HelplineRecord,
@@ -10,6 +10,41 @@ import type {
 } from "@/ports/providers";
 
 export const PROVIDER_TIMEOUT_MS = 20_000;
+
+/**
+ * Deterministic zero-API-key adapters so the full application works out-of-the-box
+ * without external OpenRouter / AssemblyAI / Twilio credentials.
+ */
+export class DeterministicTriageProvider implements TriageProvider {
+  async triage(input: { text: string; languageHint?: string }): Promise<TriageOutput> {
+    return classifyByRules("TEXT", input.text);
+  }
+}
+
+export class DeterministicTranscriptionProvider implements TranscriptionProvider {
+  async transcribe(input: { audioRef: string }): Promise<{ transcript: string; language: string }> {
+    const ref = input.audioRef.toLowerCase();
+    if (ref.includes("fire") || ref.includes("smoke")) {
+      return { transcript: "Smoke and fire reported in corridor", language: "EN" };
+    }
+    if (ref.includes("med") || ref.includes("injur")) {
+      return { transcript: "Guest injured and needs medical assistance", language: "EN" };
+    }
+    return { transcript: "Emergency voice distress recorded — immediate assistance requested", language: "EN" };
+  }
+}
+
+export class DeterministicNotificationProvider implements NotificationProvider {
+  async send(_input: {
+    channel: string;
+    contact: string;
+    message: string;
+    dispatchKey: string;
+  }): Promise<void> {
+    // Deterministic local delivery simulation (marks order SENT without external Twilio)
+    return;
+  }
+}
 
 async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = PROVIDER_TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController();

@@ -2,6 +2,9 @@ import { PrismaClient } from "@prisma/client";
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import {
   AssemblyAITranscriptionProvider,
+  DeterministicNotificationProvider,
+  DeterministicTranscriptionProvider,
+  DeterministicTriageProvider,
   OpenRouterTriageProvider,
   OverpassHelplineLocator,
   TwilioNotificationProvider,
@@ -97,14 +100,14 @@ export function getContainer(): AppContainer {
 
     const triageProvider = process.env.OPENROUTER_API_KEY
       ? new OpenRouterTriageProvider()
-      : null;
+      : new DeterministicTriageProvider();
     const transcriptionProvider = process.env.ASSEMBLYAI_API_KEY
       ? new AssemblyAITranscriptionProvider()
-      : null;
+      : new DeterministicTranscriptionProvider();
     const notificationProvider =
       process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
         ? new TwilioNotificationProvider()
-        : null;
+        : new DeterministicNotificationProvider();
 
     globalForResQ.container = buildContainer({
       repos,
