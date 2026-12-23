@@ -162,13 +162,17 @@ export class PrismaRepositories implements Repositories {
       return r ? mapIncident(r) : null;
     },
     createActive: async (incident: Incident) => {
+      const existingBefore = await this.incidents.findActiveByVenue(incident.venueId);
+      if (existingBefore) return { incident: existingBefore, created: false };
       try {
-        const r = await this.db.incident.create({ data: incident });
+        const r = await this.runWithSavepoint("sp_incident_create", () =>
+          this.db.incident.create({ data: incident }),
+        );
         return { incident: mapIncident(r), created: true };
-      } catch {
+      } catch (err) {
         const existing = await this.incidents.findActiveByVenue(incident.venueId);
         if (existing) return { incident: existing, created: false };
-        throw new Error("Failed to create active incident");
+        throw err;
       }
     },
     updateSeverity: async (venueId: string, incidentId: string, severity: number) => {
@@ -214,16 +218,23 @@ export class PrismaRepositories implements Repositories {
       return rows.map(mapSignal);
     },
     createPersistFirst: async (signal: DistressSignal) => {
+      const existingBefore = await this.signals.findByIdempotencyKey(
+        signal.venueId,
+        signal.idempotencyKey,
+      );
+      if (existingBefore) return { signal: existingBefore, created: false };
       try {
-        const r = await this.db.distressSignal.create({ data: signal });
+        const r = await this.runWithSavepoint("sp_signal_create", () =>
+          this.db.distressSignal.create({ data: signal }),
+        );
         return { signal: mapSignal(r), created: true };
-      } catch {
+      } catch (err) {
         const existing = await this.signals.findByIdempotencyKey(
           signal.venueId,
           signal.idempotencyKey,
         );
         if (existing) return { signal: existing, created: false };
-        throw new Error("Failed to persist distress signal");
+        throw err;
       }
     },
     updateTriage: async (params: {
@@ -376,13 +387,17 @@ export class PrismaRepositories implements Repositories {
       return r ? { ...r, status: r.status as DispatchStatus } : null;
     },
     createOrGet: async (order: DispatchOrder) => {
+      const existingBefore = await this.dispatch.findByKey(order.dispatchKey);
+      if (existingBefore) return { order: existingBefore, created: false };
       try {
-        const r = await this.db.dispatchOrder.create({ data: order });
+        const r = await this.runWithSavepoint("sp_dispatch_create", () =>
+          this.db.dispatchOrder.create({ data: order }),
+        );
         return { order: { ...r, status: r.status as DispatchStatus }, created: true };
-      } catch {
+      } catch (err) {
         const existing = await this.dispatch.findByKey(order.dispatchKey);
         if (existing) return { order: existing, created: false };
-        throw new Error("Failed to create dispatch order");
+        throw err;
       }
     },
     updateDelivery: async (params: {
@@ -570,6 +585,20 @@ export class PrismaRepositories implements Repositories {
       throw new Error("incident_events is append-only");
     },
   };
+
+  private async runWithSavepoint<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    const inTx = !("$transaction" in this.db);
+    if (!inTx) return fn();
+    await this.db.$executeRawUnsafe(`SAVEPOINT ${name}`);
+    try {
+      const res = await fn();
+      await this.db.$executeRawUnsafe(`RELEASE SAVEPOINT ${name}`);
+      return res;
+    } catch (err) {
+      await this.db.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${name}`);
+      throw err;
+    }
+  }
 
   async withTransaction<T>(fn: (txRepos: Repositories) => Promise<T>): Promise<T> {
     if ("$transaction" in this.db) {
