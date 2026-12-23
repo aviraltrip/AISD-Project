@@ -228,58 +228,58 @@ export class RoutingService {
     routeVersion: number,
     now: Date,
   ): Promise<RoutePlan[]> {
-    const incident = await tx.incidents.findById(venueId, incidentId);
+    const [incident, graph, hazards, guests] = await Promise.all([
+      tx.incidents.findById(venueId, incidentId),
+      tx.graph.getVenueGraph(venueId),
+      tx.hazards.listByIncident(venueId, incidentId),
+      tx.guests.listByVenue(venueId),
+    ]);
     if (!incident) return [];
-    const { nodes, edges } = await tx.graph.getVenueGraph(venueId);
-    const hazards = await tx.hazards.listByIncident(venueId, incidentId);
-    const guests = await tx.guests.listByVenue(venueId);
+    const { nodes, edges } = graph;
 
-    const plans: RoutePlan[] = [];
-    for (const guest of guests) {
-      if (guest.status === "REMOVED") continue;
-      try {
-        const res = computeEvacuationRoute({
-          nodes,
-          edges,
-          hazards,
-          originCode: guest.roomCode,
-          mobilityFlag: guest.mobilityFlag,
-          incidentType: incident.type,
-          now,
-        });
-        plans.push(
-          await tx.routePlans.upsert({
-            id: `RP-${crypto.randomUUID().slice(0, 8)}`,
-            venueId,
-            incidentId,
-            guestId: guest.id,
-            version: routeVersion,
-            pathJson: res.path,
-            totalCost: res.totalCost,
-            status: "SAFE",
-            computedAt: now,
-          }),
-        );
-      } catch (err) {
-        if (err instanceof NoSafeRouteError) {
-          plans.push(
-            await tx.routePlans.upsert({
+    const plans = await Promise.all(
+      guests
+        .filter((guest) => guest.status !== "REMOVED")
+        .map(async (guest) => {
+          try {
+            const res = computeEvacuationRoute({
+              nodes,
+              edges,
+              hazards,
+              originCode: guest.roomCode,
+              mobilityFlag: guest.mobilityFlag,
+              incidentType: incident.type,
+              now,
+            });
+            return await tx.routePlans.upsert({
               id: `RP-${crypto.randomUUID().slice(0, 8)}`,
               venueId,
               incidentId,
               guestId: guest.id,
               version: routeVersion,
-              pathJson: [],
-              totalCost: null,
-              status: "NO_SAFE_ROUTE",
+              pathJson: res.path,
+              totalCost: res.totalCost,
+              status: "SAFE",
               computedAt: now,
-            }),
-          );
-        } else {
-          throw err;
-        }
-      }
-    }
+            });
+          } catch (err) {
+            if (err instanceof NoSafeRouteError) {
+              return await tx.routePlans.upsert({
+                id: `RP-${crypto.randomUUID().slice(0, 8)}`,
+                venueId,
+                incidentId,
+                guestId: guest.id,
+                version: routeVersion,
+                pathJson: [],
+                totalCost: null,
+                status: "NO_SAFE_ROUTE",
+                computedAt: now,
+              });
+            }
+            throw err;
+          }
+        }),
+    );
     return plans;
   }
 }

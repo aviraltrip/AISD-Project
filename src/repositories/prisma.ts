@@ -573,7 +573,10 @@ export class PrismaRepositories implements Repositories {
 
   async withTransaction<T>(fn: (txRepos: Repositories) => Promise<T>): Promise<T> {
     if ("$transaction" in this.db) {
-      return this.db.$transaction(async (tx) => fn(new PrismaRepositories(tx)));
+      return this.db.$transaction(async (tx) => fn(new PrismaRepositories(tx)), {
+        maxWait: 10_000,
+        timeout: 20_000,
+      });
     }
     return fn(this);
   }
