@@ -1,58 +1,155 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2, Radio, RefreshCw } from "lucide-react";
+import { StatusBadge } from "@/components/StatusBadge";
+import type { DispatchOrder } from "@/domain/types";
 
 export default function ResponderPage() {
   const [venueId, setVenueId] = useState("V-1");
   const [incidentId, setIncidentId] = useState("");
-  const [ordersJson, setOrdersJson] = useState("");
+  const [token, setToken] = useState("");
+  const [resolvedIncident, setResolvedIncident] = useState("");
+  const [orders, setOrders] = useState<DispatchOrder[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   async function loadQueue() {
+    setError(null);
     const sess = await fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ venueId, role: "RESPONDER", actorId: "R-1", incidentId: incidentId || undefined }),
+      body: JSON.stringify({
+        venueId,
+        role: "RESPONDER",
+        actorId: "R-1",
+        incidentId: incidentId.trim() || undefined,
+      }),
     }).then((r) => r.json());
 
     if (!sess.token || !sess.incidentId) {
-      setOrdersJson(JSON.stringify(sess, null, 2));
+      setToken("");
+      setResolvedIncident("");
+      setOrders([]);
+      setError("No active incident found for this venue. Raise an incident in Staff Command first.");
       return;
     }
+
+    setToken(sess.token);
+    setResolvedIncident(sess.incidentId);
     const res = await fetch(
       `/api/dispatch?venueId=${encodeURIComponent(venueId)}&incidentId=${encodeURIComponent(sess.incidentId)}`,
       { headers: { Authorization: `Bearer ${sess.token}` } },
     );
-    setOrdersJson(JSON.stringify(await res.json(), null, 2));
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error ?? "Failed to load queue");
+      return;
+    }
+    setOrders(data.orders ?? []);
+  }
+
+  async function acknowledge(orderId: string) {
+    if (!token || !resolvedIncident) return;
+    const res = await fetch("/api/dispatch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        venueId,
+        incidentId: resolvedIncident,
+        action: "ACK",
+        orderId,
+      }),
+    });
+    if (res.ok) {
+      await loadQueue();
+    }
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold text-white">Responder Tactical View (FR-05, FR-10)</h1>
-      <div className="flex flex-wrap gap-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
-        <input
-          value={venueId}
-          onChange={(e) => setVenueId(e.target.value)}
-          placeholder="Venue ID"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-[#0d121b] px-5 py-4">
+        <div>
+          <span className="font-mono text-[11px] text-zinc-500">FR-05 · FR-10 · INCIDENT-SCOPED QUEUE</span>
+          <h1 className="text-lg font-semibold text-white">Responder Tactical View</h1>
+        </div>
+        <StatusBadge
+          label={resolvedIncident ? `SCOPED: ${resolvedIncident}` : "UNAUTHENTICATED"}
+          tone={resolvedIncident ? "info" : "neutral"}
         />
-        <input
-          value={incidentId}
-          onChange={(e) => setIncidentId(e.target.value)}
-          placeholder="Incident ID (optional)"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
-        />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-zinc-800 bg-[#0d121b] p-5">
+        <div>
+          <label className="block font-mono text-[10px] uppercase text-zinc-400">Venue</label>
+          <select
+            value={venueId}
+            onChange={(e) => setVenueId(e.target.value)}
+            className="mt-1 rounded-md border border-zinc-700 bg-[#090c12] px-3 py-2 font-mono text-xs text-white"
+          >
+            <option value="V-1">V-1 · Grand Horizon Hotel</option>
+            <option value="V-2">V-2 · Metro Convention</option>
+          </select>
+        </div>
+        <div className="flex-1 min-w-[200px]">
+          <label className="block font-mono text-[10px] uppercase text-zinc-400">
+            Incident ID (blank = auto-detect active)
+          </label>
+          <input
+            value={incidentId}
+            onChange={(e) => setIncidentId(e.target.value)}
+            placeholder="e.g. INC-..."
+            className="mt-1 w-full rounded-md border border-zinc-700 bg-[#090c12] px-3 py-2 font-mono text-xs text-white"
+          />
+        </div>
         <button
-          onClick={loadQueue}
-          className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-500"
+          onClick={() => void loadQueue()}
+          className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-500"
         >
-          Load Incident Queue
+          <RefreshCw className="h-3.5 w-3.5" /> Load Incident Queue
         </button>
       </div>
-      {ordersJson && (
-        <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-emerald-300">
-          {ordersJson}
-        </pre>
+
+      {error && (
+        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          {error}
+        </div>
       )}
+
+      <div className="space-y-3">
+        {orders.map((o) => (
+          <div
+            key={o.id}
+            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-[#0d121b] p-4"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <Radio className="h-4 w-4 text-sky-400" />
+                <span className="font-mono text-sm font-semibold text-white">
+                  {o.responderType.toUpperCase()} UNIT
+                </span>
+                <StatusBadge label={o.status} />
+              </div>
+              <div className="font-mono text-xs text-zinc-400">
+                Order {o.id} · Channel {o.channel} · Contact {o.contact} · Attempts {o.attempts}
+              </div>
+              <div className="font-mono text-[11px] text-zinc-500">dispatch_key: {o.dispatchKey}</div>
+            </div>
+
+            {o.status === "SENT" ? (
+              <button
+                onClick={() => void acknowledge(o.id)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-2 font-mono text-xs font-medium text-white hover:bg-emerald-500"
+              >
+                <CheckCircle2 className="h-4 w-4" /> Acknowledge Dispatch
+              </button>
+            ) : o.status === "ACKED" ? (
+              <span className="font-mono text-xs text-emerald-400">
+                ACKED BY {o.ackedBy}
+              </span>
+            ) : null}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
