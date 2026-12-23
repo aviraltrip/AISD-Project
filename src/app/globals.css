@@ -1,8 +1,19 @@
 @import "tailwindcss";
 @source "../";
 
+:root {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
 body {
-  background-color: #090d16;
-  color: #f8fafc;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background-color: #090c12;
+  color: #e4e8f0;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
